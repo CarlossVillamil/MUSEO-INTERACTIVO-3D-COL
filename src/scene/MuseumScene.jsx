@@ -1,7 +1,11 @@
-import { Suspense } from 'react';
+import { Suspense, useState } from 'react';
 import { Canvas, events } from '@react-three/fiber';
 import { NeutralToneMapping } from 'three';
-import { KeyboardControls, Preload } from '@react-three/drei';
+import {
+  KeyboardControls,
+  PerformanceMonitor,
+  Preload,
+} from '@react-three/drei';
 import { Physics } from '@react-three/rapier';
 import { SPAWN_POINT } from '../data/rooms';
 import { ROOM_COMPONENTS } from '../rooms';
@@ -12,7 +16,9 @@ import DebugPanel from './DebugPanel';
 import { LoadingTracker, SceneReady } from './LoadingTracker';
 import MuseumEnvironment from './MuseumEnvironment';
 import PatioLight from './PatioLight';
+import { useMuseumStore } from '../store/useMuseumStore';
 import PostEffects from './PostEffects';
+import { QUALITY, getFpsBounds } from './quality';
 import { PALETTE } from './palette';
 import { EYE_HEIGHT } from './movement';
 import Player from './Player';
@@ -45,10 +51,18 @@ const createCenterEvents = (store) => ({
 
 /** Lienzo 3D: el recinto del museo con todas sus salas y el visitante. */
 export default function MuseumScene() {
+  const [quality, setQuality] = useState('high');
+  // Se mide solo durante el recorrido: mientras carga, los FPS bajan por las
+  // descargas y no por el equipo
+  const hasEntered = useMuseumStore((s) => s.hasEntered);
+  const lowerQuality = () => setQuality('low');
+  const { dpr, ambientOcclusion } = QUALITY[quality];
+
   return (
     <KeyboardControls map={KEYBOARD_MAP}>
       <Canvas
         shadows="percentage"
+        dpr={dpr}
         events={createCenterEvents}
         camera={{
           position: [SPAWN_POINT.x, EYE_HEIGHT, SPAWN_POINT.z],
@@ -60,6 +74,13 @@ export default function MuseumScene() {
         gl={{ toneMapping: NeutralToneMapping }}
       >
         <LoadingTracker />
+        {hasEntered && (
+          <PerformanceMonitor
+            bounds={getFpsBounds}
+            onDecline={lowerQuality}
+            onFallback={lowerQuality}
+          />
+        )}
         <color attach="background" args={[PALETTE.cielo]} />
         <ambientLight intensity={0.3} color="#fff4e6" />
         <directionalLight position={[3, 5, 4]} intensity={0.35} />
@@ -80,7 +101,7 @@ export default function MuseumScene() {
           <Preload all />
           <SceneReady />
         </Suspense>
-        <PostEffects />
+        {ambientOcclusion && <PostEffects />}
         <DebugPanel />
       </Canvas>
     </KeyboardControls>

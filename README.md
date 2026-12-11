@@ -182,6 +182,12 @@ Campos opcionales: `tint` (color uniforme que reemplaza la textura), `rotation` 
 
 Cada vitrina de la sala actual recibe un spotlight (`ExhibitLights`) que proyecta la sombra del artefacto sobre su base. Su intensidad sube de forma gradual cuando el visitante está a menos de 3 m (`scene/proximity.js`).
 
+### Rendimiento y carga diferida
+
+- **Carga diferida de salas:** cada pieza tiene su propio `<Suspense>` (`Exhibit`), así que entrar al museo solo espera el edificio, las fuentes y el código (unos 2 MB comprimidos, menos de 2 s con 10 Mbps); las piezas aparecen sobre sus pedestales a medida que se descargan.
+- **Detalle progresivo:** todas las piezas se muestran primero en su versión liviana (LOD2 de `pnpm optimize:models`, 7,4 MB en total frente a 12,5 MB) y pasan al modelo completo solo en la sala donde está el visitante (`getModelPath`, `Artifact`). En el patio se dibujan unos 234 mil triángulos en lugar de 1,13 millones.
+- **Calidad adaptable** (`scene/quality.js`): la densidad de píxeles se limita a 1,5 y, si durante el recorrido el promedio cae por debajo de 30 FPS (`PerformanceMonitor`), la escena pasa a 1× y sin oclusión ambiental.
+
 ### Panel de rendimiento
 
 En desarrollo, agregar `?debug` a la URL (`http://localhost:5173/?debug`) muestra el panel de `r3f-perf`: tiempo de GPU y CPU por cuadro, FPS, draw calls, triángulos y la memoria de GPU en uso (geometrías, texturas y shaders). `scene/DebugPanel.jsx` lo carga de forma diferida y solo en desarrollo: no forma parte del build de producción.

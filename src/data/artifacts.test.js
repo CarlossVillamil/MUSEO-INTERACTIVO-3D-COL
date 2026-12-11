@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { createIO } from '../../scripts/lib/modelPipeline.js';
 import { MATERIAL_PRESETS } from '../scene/materials';
 import { MAX_EXHIBITS_PER_ROOM } from '../scene/layout';
-import { ARTIFACTS, getArtifactsByRoom } from './artifacts';
+import { ARTIFACTS, getArtifactsByRoom, getModelPath } from './artifacts';
 import { ROOMS } from './rooms';
 
 const MODEL_SIZE_LIMIT = 5 * 1024 * 1024;
@@ -46,6 +46,23 @@ describe('modelos 3D de los artefactos', () => {
 
   beforeAll(async () => {
     io = await createIO();
+  });
+
+  it('cada modelo tiene su versión liviana (LOD2) para la carga diferida', () => {
+    ARTIFACTS.forEach((artifact) => {
+      const low = path.join(
+        'public',
+        'models',
+        ...getModelPath(artifact, 'low').split('/')
+      );
+      expect(getModelPath(artifact, 'low'), artifact.id).toMatch(
+        /\.lod2\.glb$/
+      );
+      expect(existsSync(low), low).toBe(true);
+      expect(statSync(low).size, low).toBeLessThan(
+        statSync(modelPath(artifact)).size
+      );
+    });
   });
 
   it('cada modelo existe y pesa menos de 5 MB', () => {

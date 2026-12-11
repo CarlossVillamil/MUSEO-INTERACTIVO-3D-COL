@@ -505,6 +505,18 @@ export const ARTIFACTS = [
 /** Carpeta pública de los modelos optimizados. */
 export const MODELS_BASE_URL = '/models/';
 
+/**
+ * Niveles de detalle de cada modelo (generados por `pnpm optimize:models`):
+ * `full` es el modelo completo y `low` el LOD2, con el 20 % de los
+ * triángulos y bastante menos peso. Las piezas se muestran primero en
+ * `low` y pasan a `full` cuando el visitante entra a su sala.
+ */
+export const MODEL_DETAIL_SUFFIX = { full: '', low: '.lod2' };
+
+/** Ruta del GLB de un artefacto (relativa a `public/`) en el detalle pedido. */
+export const getModelPath = (artifact, detail = 'full') =>
+  artifact.model.replace(/\.glb$/, `${MODEL_DETAIL_SUFFIX[detail]}.glb`);
+
 export const getArtifactById = (artifactId) =>
   ARTIFACTS.find((artifact) => artifact.id === artifactId) ?? null;
 

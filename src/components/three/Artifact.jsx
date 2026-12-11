@@ -1,4 +1,4 @@
-import { Fragment, useMemo } from 'react';
+import { Fragment, Suspense, useMemo } from 'react';
 import { createPortal } from '@react-three/fiber';
 import { Outlines } from '@react-three/drei';
 import { useMuseumStore, selectIsNavigating } from '../../store/useMuseumStore';
@@ -10,20 +10,9 @@ const OUTLINE_COLOR = '#d4af37';
 // en unidades del modelo, que aquí está muy escalado)
 const OUTLINE_THICKNESS = 3;
 
-/**
- * Artefacto interactivo: muestra su modelo con el material PBR del
- * catálogo, ajustado al tamaño de exhibición y apoyado sobre `position`.
- * Avisa al store cuando la mira del visitante pasa sobre él (y entonces se
- * resalta con un contorno) y cuando lo selecciona con un clic.
- *
- * Solo responde en la sala donde está el visitante: los rayos de la mira
- * no se detienen en los muros.
- */
-export default function Artifact({ artifact, position }) {
-  const { model, fit } = useArtifactModel(artifact);
-  const selectArtifact = useMuseumStore((s) => s.selectArtifact);
-  const aimArtifact = useMuseumStore((s) => s.aimArtifact);
-  const clearAim = useMuseumStore((s) => s.clearAim);
+/** Modelo de la pieza en un nivel de detalle, con su contorno al apuntarla. */
+function ArtifactBody({ artifact, detail }) {
+  const { model, fit } = useArtifactModel(artifact, artifact.size, detail);
   const isHighlighted = useMuseumStore(
     (s) => s.aimedArtifactId === artifact.id && selectIsNavigating(s)
   );
@@ -34,29 +23,8 @@ export default function Artifact({ artifact, position }) {
     return found;
   }, [model]);
 
-  const isInCurrentRoom = () =>
-    useMuseumStore.getState().currentRoomId === artifact.roomId;
-
-  const handlePointerOver = (event) => {
-    event.stopPropagation();
-    if (isInCurrentRoom()) aimArtifact(artifact.id);
-  };
-
-  const handlePointerOut = () => clearAim(artifact.id);
-
-  const handleClick = (event) => {
-    event.stopPropagation();
-    if (isInCurrentRoom()) selectArtifact(artifact.id);
-  };
-
   return (
-    <group
-      name={artifact.id}
-      position={position}
-      onClick={handleClick}
-      onPointerOver={handlePointerOver}
-      onPointerOut={handlePointerOut}
-    >
+    <>
       <group position={fit.position} scale={fit.scale}>
         <primitive object={model} />
       </group>
@@ -74,6 +42,56 @@ export default function Artifact({ artifact, position }) {
             )}
           </Fragment>
         ))}
+    </>
+  );
+}
+
+/**
+ * Artefacto interactivo: muestra su modelo con el material PBR del
+ * catálogo, ajustado al tamaño de exhibición y apoyado sobre `position`.
+ * Avisa al store cuando la mira del visitante pasa sobre él (y entonces se
+ * resalta con un contorno) y cuando lo selecciona con un clic.
+ *
+ * Detalle progresivo: se ve en su versión liviana (LOD2) y, con `detailed`
+ * (el visitante está en su sala), carga el modelo completo; mientras llega,
+ * sigue a la vista la versión liviana.
+ *
+ * Solo responde en la sala donde está el visitante: los rayos de la mira
+ * no se detienen en los muros.
+ */
+export default function Artifact({ artifact, position, detailed }) {
+  const selectArtifact = useMuseumStore((s) => s.selectArtifact);
+  const aimArtifact = useMuseumStore((s) => s.aimArtifact);
+  const clearAim = useMuseumStore((s) => s.clearAim);
+
+  const isInCurrentRoom = () =>
+    useMuseumStore.getState().currentRoomId === artifact.roomId;
+
+  const handlePointerOver = (event) => {
+    event.stopPropagation();
+    if (isInCurrentRoom()) aimArtifact(artifact.id);
+  };
+
+  const handlePointerOut = () => clearAim(artifact.id);
+
+  const handleClick = (event) => {
+    event.stopPropagation();
+    if (isInCurrentRoom()) selectArtifact(artifact.id);
+  };
+
+  const low = <ArtifactBody artifact={artifact} detail="low" />;
+
+  return (
+    <group
+      name={artifact.id}
+      position={position}
+      onClick={handleClick}
+      onPointerOver={handlePointerOver}
+      onPointerOut={handlePointerOut}
+    >
+      <Suspense fallback={low}>
+        {detailed ? <ArtifactBody artifact={artifact} detail="full" /> : low}
+      </Suspense>
     </group>
   );
 }

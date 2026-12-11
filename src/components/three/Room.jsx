@@ -1,17 +1,21 @@
 import { getArtifactsByRoom } from '../../data/artifacts';
 import { getRoomById } from '../../data/rooms';
 import { getExhibitSlots } from '../../scene/layout';
+import { useMuseumStore } from '../../store/useMuseumStore';
 import Exhibit from './Exhibit';
 import RoomSign from './RoomSign';
 
 /**
  * Contenedor común de una sala: su señalética en la entrada y una vitrina
  * por cada artefacto del catálogo, en el orden de `data/artifacts.js`.
+ * Las piezas pasan a su modelo completo solo mientras el visitante está en
+ * la sala.
  */
 export default function Room({ roomId }) {
   const room = getRoomById(roomId);
   const slots = getExhibitSlots(room);
   const artifacts = getArtifactsByRoom(roomId);
+  const isCurrentRoom = useMuseumStore((s) => s.currentRoomId === roomId);
 
   return (
     <group name={roomId}>
@@ -22,6 +26,7 @@ export default function Room({ roomId }) {
           artifact={artifact}
           slot={slots[i]}
           color={room.color}
+          detailed={isCurrentRoom}
         />
       ))}
     </group>
