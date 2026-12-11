@@ -178,7 +178,7 @@ Las salas rodean un patio abierto con una fuente, como las casas coloniales dond
 
 ### Pasos
 
-- Al caminar suenan pasos sintetizados con Web Audio (`scene/footstepSound.js`, sin archivos de audio): un golpe grave y un roce de ruido filtrado cuyo timbre depende del piso (`getFloorSurface`: piedra, baldosa o concreto). Un paso cada 0,75 m, más espaciados al correr (`lib/steps.js`); contra un muro no suenan. Usan el volumen del menú de opciones.
+- Al caminar suenan pasos grabados (`scene/footstepSound.js`): cinco tomas de pasos sobre concreto del paquete «Impact Sounds» de [Kenney](https://kenney.nl/assets/impact-sounds) (CC0), en `public/audio/pasos/`. Cada paso usa una toma al azar, distinta de la anterior, y el tono varía un poco según el piso (`getFloorSurface`: piedra, baldosa o concreto). Un paso cada 0,75 m, más espaciados al correr (`lib/steps.js`); contra un muro no suenan. Usan el volumen del menú de opciones.
 
 ### Cuadros
 

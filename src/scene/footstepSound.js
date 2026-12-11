@@ -1,73 +1,77 @@
 /**
- * Sonido de un paso, sintetizado con Web Audio (sin archivos): un golpe
- * grave breve (el talón) y un roce de ruido filtrado cuyo timbre depende del
- * piso. Cada paso varía un poco para que no suene repetido.
+ * Sonido de los pasos: grabaciones reales de pasos sobre concreto (paquete
+ * «Impact Sounds» de Kenney, licencia CC0) en `public/audio/pasos/`. Cada
+ * paso usa una toma al azar, distinta de la anterior, con una variación
+ * leve de tono; el piso cambia apenas el tono (la piedra y la baldosa son
+ * superficies duras como el concreto).
  */
-const SURFACES = {
-  // frecuencia del roce (Hz), su ancho (Q), duración (s) y nivel
-  piedra: { frequency: 1500, q: 0.9, duration: 0.11, level: 0.5 },
-  baldosa: { frequency: 2300, q: 1.4, duration: 0.08, level: 0.55 },
-  concreto: { frequency: 900, q: 0.7, duration: 0.12, level: 0.45 },
-};
-const THUMP_FREQUENCY = 85;
-// Los pasos son ambiente: bastante más suaves que la audioguía
-const MASTER_LEVEL = 0.35;
+const STEP_FILES = [0, 1, 2, 3, 4].map((i) => `/audio/pasos/paso-${i}.ogg`);
+
+// Tono por piso (1 = la grabación tal cual)
+const SURFACE_RATE = { concreto: 1, piedra: 0.94, baldosa: 1.06 };
+// Los pasos son ambiente: más suaves que la audioguía
+const MASTER_LEVEL = 0.55;
 
 let context = null;
-let noise = null;
+let buffers = null;
+let loading = null;
+let lastTake = -1;
 
-/** Contexto de audio y un segundo de ruido blanco, creados al primer uso. */
-function getAudio() {
+/** Contexto de audio, creado al primer paso (tras el clic de entrada). */
+function getContext() {
   if (!context) {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return null;
     context = new AudioContextClass();
-    noise = context.createBuffer(1, context.sampleRate, context.sampleRate);
-    const data = noise.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
   }
-  // El navegador lo crea suspendido hasta un gesto del visitante (el clic
-  // que captura el cursor ya ocurrió cuando se camina)
   if (context.state === 'suspended') context.resume();
   return context;
 }
 
+/** Descarga y decodifica las tomas una sola vez. */
+function loadBuffers(audio) {
+  loading ??= Promise.all(
+    STEP_FILES.map((file) =>
+      fetch(file)
+        .then((response) => response.arrayBuffer())
+        .then((data) => audio.decodeAudioData(data))
+    )
+  )
+    .then((decoded) => {
+      buffers = decoded;
+    })
+    .catch(() => {
+      // Sin audio de pasos: el recorrido sigue igual, en silencio
+      loading = null;
+    });
+  return loading;
+}
+
+/** Elige una toma distinta de la última, para que no suene repetido. */
+function pickTake(count) {
+  let take = Math.floor(Math.random() * count);
+  if (take === lastTake) take = (take + 1) % count;
+  lastTake = take;
+  return take;
+}
+
 /** Reproduce un paso sobre `surface` con el volumen `volume` (0 a 1). */
 export function playFootstep(surface, volume, running = false) {
-  const settings = SURFACES[surface];
-  const audio = settings && volume > 0 ? getAudio() : null;
+  if (!(surface in SURFACE_RATE) || volume <= 0) return;
+  const audio = getContext();
   if (!audio) return;
+  if (!buffers) {
+    // El primer paso dispara la carga; los siguientes ya suenan
+    loadBuffers(audio);
+    return;
+  }
 
-  const now = audio.currentTime;
-  const variation = 0.85 + Math.random() * 0.3;
-  const level = MASTER_LEVEL * volume * settings.level * (running ? 1.25 : 1);
-
-  const output = audio.createGain();
-  output.connect(audio.destination);
-
-  // Roce: ruido filtrado con una envolvente corta
-  const scrape = audio.createBufferSource();
-  scrape.buffer = noise;
-  scrape.playbackRate.value = variation;
-  const filter = audio.createBiquadFilter();
-  filter.type = 'bandpass';
-  filter.frequency.value = settings.frequency * variation;
-  filter.Q.value = settings.q;
-  const scrapeGain = audio.createGain();
-  scrapeGain.gain.setValueAtTime(0, now);
-  scrapeGain.gain.linearRampToValueAtTime(level, now + 0.006);
-  scrapeGain.gain.exponentialRampToValueAtTime(0.0001, now + settings.duration);
-  scrape.connect(filter).connect(scrapeGain).connect(output);
-  scrape.start(now, Math.random() * 0.5, settings.duration + 0.02);
-
-  // Talón: un seno grave que cae rápido
-  const thump = audio.createOscillator();
-  thump.frequency.setValueAtTime(THUMP_FREQUENCY * variation, now);
-  thump.frequency.exponentialRampToValueAtTime(45, now + 0.08);
-  const thumpGain = audio.createGain();
-  thumpGain.gain.setValueAtTime(level * 0.9, now);
-  thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
-  thump.connect(thumpGain).connect(output);
-  thump.start(now);
-  thump.stop(now + 0.1);
+  const source = audio.createBufferSource();
+  source.buffer = buffers[pickTake(buffers.length)];
+  source.playbackRate.value =
+    SURFACE_RATE[surface] * (0.93 + Math.random() * 0.14);
+  const gain = audio.createGain();
+  gain.gain.value = MASTER_LEVEL * volume * (running ? 1.2 : 1);
+  source.connect(gain).connect(audio.destination);
+  source.start();
 }
