@@ -16,6 +16,13 @@ const CLOUDS = [
   { seed: 3, position: [-6, 58, 18], bounds: [12, 2, 6], volume: 9 },
   { seed: 4, position: [30, 48, -48], bounds: [18, 3, 8], volume: 12 },
   { seed: 5, position: [-36, 55, 6], bounds: [14, 2.5, 7], volume: 10 },
+  { seed: 6, position: [2, 50, -40], bounds: [16, 3, 7], volume: 12 },
+  { seed: 7, position: [-30, 44, -56], bounds: [14, 2.5, 6], volume: 10 },
+  { seed: 8, position: [40, 54, 10], bounds: [16, 3, 7], volume: 11 },
+  { seed: 9, position: [8, 62, 4], bounds: [10, 2, 5], volume: 8 },
+  { seed: 10, position: [-14, 48, -10], bounds: [12, 2.5, 6], volume: 9 },
+  { seed: 11, position: [24, 46, 30], bounds: [14, 2.5, 6], volume: 10 },
+  { seed: 12, position: [-44, 50, -24], bounds: [16, 3, 7], volume: 11 },
 ];
 
 /**
@@ -38,7 +45,7 @@ export default function SkyDome() {
       <Clouds
         material={MeshBasicMaterial}
         texture={texture}
-        limit={220}
+        limit={500}
         // La malla instanciada calcula sus límites en el origen: sin esto se
         // descarta al mirar hacia arriba
         frustumCulled={false}
