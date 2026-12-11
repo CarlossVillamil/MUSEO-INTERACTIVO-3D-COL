@@ -178,8 +178,15 @@ Las salas rodean un patio abierto con una fuente, como las casas coloniales dond
 
 ### Cuadros
 
-- `data/paintings.js` define 8 cuadros (dos por sala) de Wikimedia Commons, con título, autor, fecha y licencia: obras de Theodor de Bry, Gregorio Vásquez de Arce y Ceballos, José Gil de Castro, Epifanio Garay y Ricardo Acevedo Bernal, y una fotografía de la Laguna de Guatavita. Las imágenes, comprimidas a JPEG de hasta 1024 px, están en `public/media/cuadros/`.
-- `getPaintingPlacements` los cuelga en los muros sin puertas que no son el del fondo, entre las vitrinas. `Painting` dibuja el marco dorado, el lienzo (que se carga aparte) y la cartela.
+- `data/paintings.js` define 14 cuadros de Wikimedia Commons, con título, autor, fecha y licencia: obras de Theodor de Bry, Gregorio Vásquez de Arce y Ceballos, José Gil de Castro, Epifanio Garay, Ricardo Acevedo Bernal, Joaquín Gutiérrez, José María Espinosa y Frederic Edwin Church, fotografías de Bogotá hacia 1900 (una de Henri Louis Duperly) y fotografías actuales de la Laguna de Guatavita y de Ciudad Perdida. Las imágenes, comprimidas a JPEG de hasta 1024 px, están en `public/media/cuadros/`.
+- `getPaintingPlacements` los cuelga en los muros sin puertas que no son el del fondo, entre las vitrinas. `Painting` dibuja el marco dorado, el lienzo (que se carga aparte) y la cartela. Los marcados con `wall: 'central'` van en la cara posterior del muro exento.
+
+### Diseño de exposición
+
+- Cada sala tiene al centro un muro exento (`CentralWall`) de frente a la entrada, con el número y nombre de la sala, su periodo y el texto de sala (`intro` en `data/rooms.js`); por detrás cuelga un cuadro.
+- Cada pieza está dentro de una vitrina de vidrio (`ExhibitCase`) y tiene encima su luminaria de riel (`CeilingSpots`), en el mismo punto de donde sale la luz de `ExhibitLights`.
+- Una banca de madera (`Bench`) mira a los cuadros de los muros libres.
+- `getCentralWall` y `getBenchPlacement` (`scene/layout.js`) ubican el muro y la banca; `getObjectColliders` les agrega collider para que el visitante no los atraviese.
 
 ### Ficha técnica
 

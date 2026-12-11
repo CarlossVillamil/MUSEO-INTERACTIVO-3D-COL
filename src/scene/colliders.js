@@ -1,10 +1,15 @@
 import { getArtifactsByRoom } from '../data/artifacts';
+import { getWallPaintingsByRoom } from '../data/paintings';
 import { ROOMS } from '../data/rooms';
 import {
+  BENCH,
+  CENTRAL_WALL,
   FOUNTAIN_RADIUS,
   PATIO_CENTER,
   PEDESTAL_HEIGHT,
   PEDESTAL_WIDTH,
+  getBenchPlacement,
+  getCentralWall,
   getColumnPositions,
   getExhibitSlots,
   getWallSegments,
@@ -45,8 +50,8 @@ const FOUNTAIN_HALF_HEIGHT = 0.25;
 
 /**
  * Colliders estáticos de los objetos del recorrido: el pedestal de cada
- * vitrina ocupada (girado como su vitrina), las columnas de la galería y el
- * brocal de la fuente.
+ * vitrina ocupada (girado como su vitrina), el muro exento y la banca de
+ * cada sala, las columnas de la galería y el brocal de la fuente.
  */
 export function getObjectColliders() {
   const pedestals = ROOMS.flatMap((room) =>
@@ -77,5 +82,39 @@ export function getObjectColliders() {
     radius: FOUNTAIN_COLLIDER_RADIUS,
   };
 
-  return [...pedestals, ...columns, fountain];
+  const furniture = ROOMS.flatMap((room) => {
+    const wall = getCentralWall(room);
+    const bench = getBenchPlacement(
+      room,
+      getWallPaintingsByRoom(room.id).length
+    );
+    return [
+      {
+        shape: 'cuboid',
+        position: [wall.x, CENTRAL_WALL.height / 2, wall.z],
+        rotationY: wall.rotationY,
+        halfExtents: [
+          CENTRAL_WALL.width / 2,
+          CENTRAL_WALL.height / 2,
+          CENTRAL_WALL.depth / 2,
+        ],
+      },
+      ...(bench
+        ? [
+            {
+              shape: 'cuboid',
+              position: [bench.x, BENCH.height / 2, bench.z],
+              rotationY: bench.rotationY,
+              halfExtents: [
+                BENCH.length / 2,
+                BENCH.height / 2,
+                BENCH.depth / 2,
+              ],
+            },
+          ]
+        : []),
+    ];
+  });
+
+  return [...pedestals, ...columns, fountain, ...furniture];
 }

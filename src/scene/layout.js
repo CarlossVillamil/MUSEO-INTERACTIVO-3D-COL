@@ -311,3 +311,44 @@ export function getColumnPositions(patio = PATIO) {
   });
   return [...positions.values()];
 }
+
+// Muro exento: al centro de la sala, de frente a la entrada (como en las
+// exposiciones, recibe al visitante con el título y el texto de sala)
+export const CENTRAL_WALL = { width: 3.4, height: 2.8, depth: 0.3 };
+
+/** Posición y orientación (su frente, +z, mira a la entrada) del muro exento. */
+export function getCentralWall(room, doors = DOORS) {
+  const center = getRoomCenter(room);
+  const entrance = doors.find((door) => door.entrance === room.id);
+  const [doorX, doorZ] =
+    entrance.axis === 'x'
+      ? [entrance.at, entrance.center]
+      : [entrance.center, entrance.at];
+  return {
+    x: center.x,
+    z: center.z,
+    rotationY: Math.atan2(doorX - center.x, doorZ - center.z),
+  };
+}
+
+// Banca frente a los cuadros, a esta distancia del muro (m)
+const BENCH_DISTANCE = 3;
+export const BENCH = { length: 1.6, depth: 0.45, height: 0.45 };
+
+/**
+ * Banca de una sala: frente al muro de sus cuadros, centrada entre ellos,
+ * alineada con el muro. Null si la sala no tiene cuadros.
+ */
+export function getBenchPlacement(room, paintingCount) {
+  const paintings = getPaintingPlacements(room, Math.min(paintingCount, 2));
+  if (paintings.length === 0) return null;
+  const [first, last] = [paintings[0], paintings.at(-1)];
+  const { rotationY } = first;
+  // El frente del cuadro (+z girado) apunta hacia el interior de la sala
+  const inward = { x: Math.sin(rotationY), z: Math.cos(rotationY) };
+  return {
+    x: (first.x + last.x) / 2 + inward.x * BENCH_DISTANCE,
+    z: (first.z + last.z) / 2 + inward.z * BENCH_DISTANCE,
+    rotationY,
+  };
+}

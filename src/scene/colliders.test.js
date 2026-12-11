@@ -40,7 +40,7 @@ describe('getWallColliders', () => {
 describe('getObjectColliders', () => {
   const objects = getObjectColliders();
   const pedestals = objects.filter(
-    (o) => o.shape === 'cuboid' && o.position[1] < 1
+    (o) => o.shape === 'cuboid' && o.position[1] === 0.5
   );
 
   it('cada pieza exhibida tiene el collider de su pedestal', () => {
@@ -56,11 +56,25 @@ describe('getObjectColliders', () => {
 
   it('incluye las 12 columnas de la galería y la fuente del patio', () => {
     const columns = objects.filter(
-      (o) => o.shape === 'cuboid' && o.position[1] > 1
+      (o) => o.shape === 'cuboid' && o.position[1] > 1.5
     );
     const [fountain] = objects.filter((o) => o.shape === 'cylinder');
     expect(columns).toHaveLength(12);
     expect(fountain.position[0]).toBe(PATIO_CENTER.x);
     expect(fountain.position[2]).toBe(PATIO_CENTER.z);
+  });
+});
+
+describe('muebles de las salas', () => {
+  it('cada sala tiene el collider de su muro exento y de su banca', () => {
+    const objects = getObjectColliders();
+    const centralWalls = objects.filter(
+      (o) => Math.abs(o.position[1] - 1.4) < 1e-9
+    );
+    const benches = objects.filter(
+      (o) => Math.abs(o.position[1] - 0.225) < 1e-9
+    );
+    expect(centralWalls).toHaveLength(4);
+    expect(benches).toHaveLength(4);
   });
 });

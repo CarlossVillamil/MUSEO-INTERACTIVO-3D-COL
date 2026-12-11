@@ -39,13 +39,16 @@ export const SPAWN_POINT = { x: 0, z: 2.5 };
 
 /**
  * Salas en el orden del recorrido. `color` es el color de sus muros: cada
- * periodo tiene el suyo, como en la señalética de los museos.
+ * periodo tiene el suyo, como en la señalética de los museos. `intro` es el
+ * texto de sala, rotulado en el muro exento del centro.
  */
 export const ROOMS = [
   {
     id: 'sala-precolombina',
     name: 'Sala Precolombina',
     period: 'Antes de 1499',
+    intro:
+      'Muiscas, taironas, quimbayas y zenúes trabajaron el oro y la tumbaga como materia sagrada: ofrendas, adornos de poder y objetos para hablar con los dioses.',
     color: '#1c2740',
     bounds: { minX: -18, maxX: -6, minZ: -12, maxZ: 0 },
   },
@@ -53,6 +56,8 @@ export const ROOMS = [
     id: 'sala-colonia',
     name: 'Sala de la Colonia',
     period: '1550 – 1810',
+    intro:
+      'Tres siglos de dominio español trajeron la Corona, la Iglesia y nuevos oficios. En las casas y los templos se mezclaron lo europeo, lo indígena y lo africano.',
     color: '#6e2a23',
     bounds: { minX: -18, maxX: -6, minZ: -24, maxZ: -12 },
   },
@@ -60,6 +65,8 @@ export const ROOMS = [
     id: 'sala-independencia',
     name: 'Sala de la Independencia',
     period: '1810 – 1819',
+    intro:
+      'El préstamo negado de un florero en Santa Fe encendió en 1810 el reclamo de autonomía. Nueve años después, la batalla de Boyacá selló la libertad.',
     color: '#2f4d6b',
     bounds: { minX: -6, maxX: 6, minZ: -24, maxZ: -12 },
   },
@@ -67,6 +74,8 @@ export const ROOMS = [
     id: 'sala-republica',
     name: 'Sala de la República',
     period: '1819 – presente',
+    intro:
+      'La nueva nación aprendió a gobernarse entre guerras y constituciones, mientras el café, la radio y la música andina dibujaban una vida cotidiana propia.',
     color: '#3d5a46',
     bounds: { minX: 6, maxX: 18, minZ: -12, maxZ: 0 },
   },

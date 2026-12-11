@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getArtifactById } from '../data/artifacts';
-import { getPaintingsByRoom } from '../data/paintings';
+import { getWallPaintingsByRoom } from '../data/paintings';
 import { DOORS, ROOMS } from '../data/rooms';
 import {
   DOOR_HEIGHT,
@@ -8,6 +8,8 @@ import {
   WALL_HEIGHT,
   getArtifactPosition,
   getColumnPositions,
+  getBenchPlacement,
+  getCentralWall,
   getExhibitSlots,
   getPaintingPlacements,
   getPanelPlacements,
@@ -229,7 +231,7 @@ describe('getArtifactPosition', () => {
 describe('getPaintingPlacements', () => {
   it('cada sala tiene lugar para sus cuadros, dentro de la sala', () => {
     ROOMS.forEach((room) => {
-      const count = getPaintingsByRoom(room.id).length;
+      const count = getWallPaintingsByRoom(room.id).length;
       const placements = getPaintingPlacements(room, count);
       expect(placements, room.id).toHaveLength(count);
       placements.forEach(({ x, z }) => {
@@ -257,6 +259,47 @@ describe('getPaintingPlacements', () => {
           );
         });
       });
+    });
+  });
+});
+
+describe('getCentralWall y getBenchPlacement', () => {
+  it('el muro exento queda al centro de la sala, de frente a su entrada', () => {
+    const precolombina = ROOMS[0];
+    const wall = getCentralWall(precolombina);
+    expect([wall.x, wall.z]).toEqual([-12, -6]);
+    // Entrada por el este (x = -6): el frente del muro mira a +x
+    expect(Math.sin(wall.rotationY)).toBeCloseTo(1);
+  });
+
+  it('el muro exento deja libre el paso entre las puertas de la sala', () => {
+    ROOMS.forEach((room) => {
+      const wall = getCentralWall(room);
+      DOORS.forEach((door) => {
+        const [dx, dz] =
+          door.axis === 'x' ? [door.at, door.center] : [door.center, door.at];
+        expect(Math.hypot(wall.x - dx, wall.z - dz)).toBeGreaterThan(4);
+      });
+    });
+  });
+
+  it('la banca queda frente a los cuadros, lejos de las vitrinas y del muro exento', () => {
+    ROOMS.forEach((room) => {
+      const bench = getBenchPlacement(
+        room,
+        getWallPaintingsByRoom(room.id).length
+      );
+      const wall = getCentralWall(room);
+      expect(
+        Math.hypot(bench.x - wall.x, bench.z - wall.z),
+        room.id
+      ).toBeGreaterThan(2.5);
+      getExhibitSlots(room).forEach((slot) =>
+        expect(
+          Math.hypot(bench.x - slot.x, bench.z - slot.z),
+          room.id
+        ).toBeGreaterThan(1.2)
+      );
     });
   });
 });
