@@ -258,6 +258,7 @@ En desarrollo, agregar `?debug` a la URL (`http://localhost:5173/?debug`) muestr
 `src/lib/threeConsole.js` filtra, mediante la API oficial `setConsoleFunction` de three.js, solo las advertencias causadas por dependencias que no podemos corregir:
 
 - `THREE.Clock` deprecado: lo crea internamente `@react-three/fiber` 9.x. Eliminar el filtro al actualizar a la v10.
+- La advertencia de Rapier «using deprecated parameters for the initialization function» al iniciar su WebAssembly (`src/lib/dependencyWarnings.js`, con `console.warn`): la emite @dimforge/rapier3d-compat 0.19 por su cuenta.
 - Advertencias del compilador de shaders en Windows (`Program Info Log`) sobre shaders de terceros, como el de N8AO. Los errores de compilación no se filtran.
 
 ### Agregar una sala
