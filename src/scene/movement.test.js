@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PerspectiveCamera } from 'three';
-import { getMoveDirection } from './movement';
+import { getMoveDirection, RUN_SPEED, WALK_SPEED, getSpeed } from './movement';
 
 const NO_KEYS = { forward: false, backward: false, left: false, right: false };
 
@@ -76,5 +76,13 @@ describe('getMoveDirection', () => {
       lookingDown
     );
     expectVector(direction, [0, 0, -1]);
+  });
+});
+
+describe('getSpeed', () => {
+  it('camina por defecto y corre con Shift', () => {
+    expect(getSpeed({ forward: true })).toBe(WALK_SPEED);
+    expect(getSpeed({ forward: true, run: true })).toBe(RUN_SPEED);
+    expect(RUN_SPEED).toBeGreaterThan(WALK_SPEED);
   });
 });

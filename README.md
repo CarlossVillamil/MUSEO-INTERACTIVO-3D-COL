@@ -74,6 +74,7 @@ Pasos aplicados: conversión de materiales _spec/gloss_ a _metal/rough_ (three.j
 | Entrar al museo    | Botón «Entrar al museo» (captura el cursor) |
 | Capturar el cursor | Clic sobre la escena                        |
 | Moverse            | `W` `A` `S` `D`                             |
+| Correr             | `Shift` mientras te mueves                  |
 | Mirar alrededor    | Mouse                                       |
 | Ver ficha técnica  | Apuntar a una vitrina con la mira y clic    |
 | Cerrar ficha       | `Esc` o botón «Cerrar»                      |

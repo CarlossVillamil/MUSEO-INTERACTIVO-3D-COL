@@ -6,7 +6,7 @@ import { Vector3 } from 'three';
 import { SPAWN_POINT, getRoomAt } from '../data/rooms';
 import { useMuseumStore } from '../store/useMuseumStore';
 import { useSettingsStore } from '../store/useSettingsStore';
-import { EYE_HEIGHT, WALK_SPEED, getMoveDirection } from './movement';
+import { EYE_HEIGHT, getMoveDirection, getSpeed } from './movement';
 
 // Margen para que la rotación vertical no llegue a los polos ni invierta la cámara
 const PITCH_MARGIN = 0.15;
@@ -112,8 +112,9 @@ export default function Player() {
       return;
     }
 
-    getMoveDirection(getKeys(), state.camera, direction);
-    const step = WALK_SPEED * Math.min(delta, MAX_STEP_SECONDS);
+    const keys = getKeys();
+    getMoveDirection(keys, state.camera, direction);
+    const step = getSpeed(keys) * Math.min(delta, MAX_STEP_SECONDS);
     controller.computeColliderMovement(collider, {
       x: direction.x * step,
       y: 0,

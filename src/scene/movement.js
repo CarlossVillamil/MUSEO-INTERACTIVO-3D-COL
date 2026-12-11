@@ -4,6 +4,11 @@ import { Vector3 } from 'three';
 export const EYE_HEIGHT = 1.6;
 // Velocidad máxima al caminar (m/s)
 export const WALK_SPEED = 3;
+// Velocidad al correr, con Shift (m/s)
+export const RUN_SPEED = 5.5;
+
+/** Velocidad según las teclas presionadas: Shift corre. */
+export const getSpeed = (keys) => (keys.run ? RUN_SPEED : WALK_SPEED);
 
 const UP = new Vector3(0, 1, 0);
 const forward = new Vector3();

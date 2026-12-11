@@ -35,6 +35,7 @@ const KEYBOARD_MAP = [
   { name: 'backward', keys: ['KeyS'] },
   { name: 'left', keys: ['KeyA'] },
   { name: 'right', keys: ['KeyD'] },
+  { name: 'run', keys: ['ShiftLeft', 'ShiftRight'] },
 ];
 
 /**
