@@ -1,17 +1,49 @@
 # Museo Interactivo 3D de Colombia
 
-Museo virtual construido con Vite + React + React Three Fiber, con estado global en Zustand y despliegue continuo en Vercel.
+Museo virtual en 3D que se recorre en primera persona desde el navegador: cuatro salas alrededor de un patio colonial, de la orfebrería precolombina a la República, con 28 piezas en 3D, fichas técnicas, audioguía con subtítulos, paneles con imagen y video, y un modo de inspección para girar cada pieza.
+
+**Demo pública:** [museo-interactivo-3-d-col.vercel.app](https://museo-interactivo-3-d-col.vercel.app). Para navegadores de escritorio (Chrome, Edge, Firefox) con mouse y teclado.
+
+## Instalación
+
+Requisitos: Node.js 20.19 o superior (lo exige Vite 8) y pnpm.
+
+```bash
+git clone https://github.com/CarlossVillamil/MUSEO-INTERACTIVO-3D-COL.git
+cd MUSEO-INTERACTIVO-3D-COL
+pnpm install
+pnpm dev
+```
+
+Abre la dirección que muestra la terminal (por defecto http://localhost:5173). Cada push a `main` se despliega solo en Vercel.
+
+## Tecnologías
+
+| Tecnología                                  | Para qué se usa                                                                      |
+| ------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Vite 8 + React 19                           | Empaquetado, servidor de desarrollo e interfaz                                       |
+| three.js + React Three Fiber + drei         | Escena 3D como componentes de React; controles, texto 3D, paneles HTML 3D, contornos |
+| Zustand                                     | Estado global: el único puente entre la interfaz 2D y la escena 3D                   |
+| @react-three/rapier                         | Física: colisiones y controlador de personaje                                        |
+| @react-three/postprocessing                 | Oclusión ambiental y mapeo de tonos                                                  |
+| gltf-transform, meshoptimizer, sharp, Draco | Optimización de modelos: LOD, texturas WebP, geometría comprimida                    |
+| System.Speech (Windows) + ffmpeg            | Generación de las audioguías en español                                              |
+| Vitest, ESLint, Prettier                    | Pruebas, calidad y formato del código                                                |
+| r3f-perf                                    | Panel de rendimiento en desarrollo (`?debug`)                                        |
+| Vercel                                      | Despliegue continuo desde GitHub                                                     |
 
 ## Scripts
 
-| Comando                | Descripción                         |
-| ---------------------- | ----------------------------------- |
-| `pnpm dev`             | Servidor de desarrollo              |
-| `pnpm build`           | Build de producción                 |
-| `pnpm lint`            | ESLint                              |
-| `pnpm test`            | Pruebas unitarias (Vitest)          |
-| `pnpm format`          | Formatea `src/` con Prettier        |
-| `pnpm optimize:models` | Optimiza los modelos 3D (ver abajo) |
+| Comando                     | Descripción                                               |
+| --------------------------- | --------------------------------------------------------- |
+| `pnpm dev`                  | Servidor de desarrollo                                    |
+| `pnpm build`                | Build de producción                                       |
+| `pnpm lint`                 | ESLint                                                    |
+| `pnpm test`                 | Pruebas unitarias (Vitest)                                |
+| `pnpm format`               | Formatea `src/` con Prettier                              |
+| `pnpm optimize:models`      | Optimiza los modelos 3D (ver abajo)                       |
+| `pnpm generate:audioguides` | Genera las audioguías y sus subtítulos (Windows y ffmpeg) |
+| `pnpm analyze:usability`    | Resume las sesiones de la prueba de usabilidad            |
 
 ## Pipeline de modelos 3D
 
@@ -53,18 +85,16 @@ Pasos aplicados: conversión de materiales _spec/gloss_ a _metal/rough_ (three.j
 
 ```
 src/
-├── data/              # Catálogos puros (salas, distribución y artefactos con sus modelos y créditos)
-├── store/             # Estado global con Zustand + selectores
-├── scene/             # Canvas, visitante (Player), carga, movimiento, proximidad y muros (layout)
-├── lib/               # Configuración transversal (filtro de consola de three.js)
+├── data/              # Catálogos puros: salas y vanos, artefactos, paneles, audioguías, tareas de la prueba
+├── store/             # Estado global con Zustand: museo, preferencias, sesión y prueba de usabilidad
+├── scene/             # Canvas, visitante (Player), física, luces, audio, posprocesado y distribución (layout)
+├── lib/               # Utilidades sin estado: filtro de consola de three.js, depuración, reglas de la prueba
 ├── rooms/             # Una carpeta por sala + registro (rooms/index.js)
-│   ├── SalaPrecolombina/
-│   ├── SalaColonia/
-│   ├── SalaIndependencia/
-│   └── SalaRepublica/
 └── components/
-    ├── three/         # Componentes 3D (MuseumShell, Room, RoomSign, Exhibit = Pedestal + Artifact + ExhibitLight)
-    └── ui/            # Interfaz 2D (Interface, WelcomeScreen, ArtifactCard, PauseMenu, RoomBanner, Minimap)
+    ├── three/         # Componentes 3D: recinto, salas, vitrinas, piezas, paneles, colliders
+    └── ui/            # Interfaz 2D: bienvenida, ficha, inspección, plano, pausa, opciones, prueba
+scripts/               # Pipeline de modelos, audioguías y análisis de la prueba de usabilidad
+docs/usabilidad/       # Guion de la prueba, sesiones exportadas y resultados
 ```
 
 ### Comunicación 2D ↔ 3D
@@ -91,6 +121,9 @@ Ficha 2D (components/ui/ArtifactCard)
 | `isMapOpen`          | `toggleMap()`                            |
 | `selectedArtifactId` | `selectArtifact(id)`, `clearSelection()` |
 | `isPaused`           | `pause()`, `resume()`                    |
+| `isInspecting`       | `startInspection()`, `stopInspection()`  |
+| `audioStatus`        | `playAudioGuide()`, `pauseAudioGuide()`  |
+| `aimedArtifactId`    | `aimArtifact(id)`, `clearAim(id)`        |
 
 Reglas:
 
@@ -232,3 +265,9 @@ En desarrollo, agregar `?debug` a la URL (`http://localhost:5173/?debug`) muestr
 1. Registrar la sala (límites, color y vanos) en `src/data/rooms.js` y sus artefactos en `src/data/artifacts.js`.
 2. Crear `src/rooms/NombreSala/NombreSala.jsx` usando el contenedor `Room` (aporta el rótulo y posiciona las vitrinas contra los muros).
 3. Registrar el componente en `src/rooms/index.js`.
+
+## Resultados de usabilidad
+
+La prueba se aplica con el modo `?prueba` y el protocolo de [docs/usabilidad/guion-de-prueba.md](docs/usabilidad/guion-de-prueba.md): 6 tareas guiadas y el cuestionario SUS, con al menos 5 participantes. Los resultados (éxito, tiempo y errores por tarea, y SUS por participante y promedio) se generan con `pnpm analyze:usability` en [docs/usabilidad/resultados.md](docs/usabilidad/resultados.md).
+
+> Pendiente: la prueba con participantes aún no se ha aplicado; esta sección se completa con sus resultados y los ajustes que de ellos salgan.
