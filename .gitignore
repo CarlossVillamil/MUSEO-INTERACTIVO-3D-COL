@@ -27,4 +27,6 @@ dist-ssr
 models/source/*
 !models/source/.gitkeep
 
-docs/
+# Documentos de trabajo locales; solo se versiona la prueba de usabilidad
+docs/*
+!docs/usabilidad/

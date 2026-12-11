@@ -5,11 +5,14 @@ import InspectionPanel from './InspectionPanel';
 import Minimap from './Minimap';
 import PauseMenu from './PauseMenu';
 import RoomBanner from './RoomBanner';
+import SusSurvey from './SusSurvey';
+import TaskCard from './TaskCard';
 import WelcomeScreen from './WelcomeScreen';
 
 /**
  * Capa 2D superpuesta a la escena. Con `testMode` (prueba de usabilidad)
- * muestra además la barra del facilitador, por encima de todo.
+ * muestra además la tarea en curso, el cuestionario SUS y la barra del
+ * facilitador, por encima de todo.
  */
 export default function Interface({ testMode = false }) {
   return (
@@ -21,7 +24,13 @@ export default function Interface({ testMode = false }) {
       <InspectionPanel />
       <PauseMenu />
       <WelcomeScreen />
-      {testMode && <FacilitatorBar />}
+      {testMode && (
+        <>
+          <TaskCard />
+          <SusSurvey />
+          <FacilitatorBar />
+        </>
+      )}
     </div>
   );
 }

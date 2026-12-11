@@ -7,6 +7,7 @@ import {
   startClickRecorder,
   startSessionRecorder,
 } from './store/sessionRecorder';
+import { startUsabilityRunner } from './store/useUsabilityTest';
 import './App.css';
 
 // Modo de prueba de usabilidad (`?prueba`): registra la sesión
@@ -17,9 +18,11 @@ export default function App() {
     if (!TEST_MODE) return undefined;
     const stopSession = startSessionRecorder();
     const stopClicks = startClickRecorder();
+    const stopRunner = startUsabilityRunner();
     return () => {
       stopSession();
       stopClicks();
+      stopRunner();
     };
   }, []);
 

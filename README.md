@@ -205,6 +205,12 @@ Cada vitrina de la sala actual recibe un spotlight (`ExhibitLights`) que proyect
 - Con `?prueba` en la URL (`https://…/?prueba`) el museo registra la sesión (`store/useSessionStore.js`, `store/sessionRecorder.js`): entrada, llegada y salida de cada sala, fichas abiertas y cerradas, inspección, audioguía, plano, paneles leídos, videos reproducidos y cada clic (en la escena, con la pieza apuntada, o en un botón).
 - La barra del facilitador (arriba a la izquierda) pide el código del participante y con «Exportar sesión» descarga `sesion-museo-<participante>-<fecha>.json` con los eventos (`t` en ms desde el inicio) y un resumen: tiempo por sala, clics y piezas abiertas.
 
+### Prueba de usabilidad guiada
+
+- En el modo `?prueba`, «Iniciar prueba» guía al participante por las 6 tareas de `data/usabilityTasks.js` (la tarea en curso se muestra arriba). Cada una se da por lograda sola cuando el museo cumple su objetivo (`lib/usability.js`); el facilitador puede marcar errores o dar la tarea por no lograda. Por tarea quedan el tiempo, el éxito y los errores.
+- Al final, el participante responde el cuestionario SUS (10 ítems, 1 a 5) y su puntaje queda en la sesión exportada.
+- El protocolo para el facilitador está en [docs/usabilidad/guion-de-prueba.md](docs/usabilidad/guion-de-prueba.md). `pnpm analyze:usability` junta las sesiones de `docs/usabilidad/sesiones/` en `docs/usabilidad/resultados.md`.
+
 ### Panel de rendimiento
 
 En desarrollo, agregar `?debug` a la URL (`http://localhost:5173/?debug`) muestra el panel de `r3f-perf`: tiempo de GPU y CPU por cuadro, FPS, draw calls, triángulos y la memoria de GPU en uso (geometrías, texturas y shaders). `scene/DebugPanel.jsx` lo carga de forma diferida y solo en desarrollo: no forma parte del build de producción.

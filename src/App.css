@@ -711,3 +711,130 @@
   color: var(--cal-soft);
   font-variant-numeric: tabular-nums;
 }
+
+/* Tarea en curso de la prueba guiada (para el participante) */
+.task-card {
+  position: absolute;
+  /* Debajo de la barra del facilitador, que ocupa la esquina superior */
+  top: 4.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(30rem, calc(100% - 2rem));
+  padding: 0.9rem 1.25rem;
+  text-align: center;
+  background: rgb(16 23 42 / 0.9);
+  border-top: 2px solid var(--tumbaga);
+  animation: rise 0.3s var(--ease-out) both;
+}
+
+.task-card__step {
+  margin: 0 0 0.25rem;
+  font-size: var(--step--1);
+  color: var(--cal-soft);
+}
+
+.task-card__instruction {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: var(--step-1);
+  line-height: 1.3;
+}
+
+/* Cuestionario SUS */
+.survey {
+  pointer-events: auto;
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  justify-content: center;
+  overflow-y: auto;
+  /* Arriba deja libre la barra del facilitador */
+  padding: 4.5rem clamp(1rem, 4vw, 3rem) clamp(1rem, 4vw, 3rem);
+  background: var(--indigo-deep);
+}
+
+.survey__panel {
+  width: min(42rem, 100%);
+  margin: auto 0;
+}
+
+.survey h2 {
+  margin: 0 0 0.75rem;
+  font-family: var(--serif);
+  font-size: var(--step-4);
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.survey__panel > p {
+  margin: 0 0 1.5rem;
+  font-family: var(--serif);
+  font-size: var(--step-1);
+  color: var(--cal-soft);
+}
+
+.survey__items {
+  margin: 0 0 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.survey__items li {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--cal-faint);
+}
+
+.survey fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.survey legend {
+  margin-bottom: 0.6rem;
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+
+.survey__scale {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.survey__scale label {
+  position: relative;
+  cursor: pointer;
+}
+
+.survey__scale input {
+  position: absolute;
+  opacity: 0;
+}
+
+.survey__scale span {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  font-weight: 600;
+  border: 1px solid var(--cal-faint);
+  border-radius: 2px;
+}
+
+.survey__scale input:checked + span {
+  color: var(--indigo-deep);
+  background: var(--tumbaga);
+  border-color: var(--tumbaga);
+}
+
+.survey__scale input:focus-visible + span {
+  outline: 2px solid var(--tumbaga-bright);
+  outline-offset: 2px;
+}
+
+.survey .button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
