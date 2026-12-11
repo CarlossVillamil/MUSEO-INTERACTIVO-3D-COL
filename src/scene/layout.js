@@ -5,7 +5,6 @@ import {
   SPACES,
   getRoomById,
   getRoomCenter,
-  getSpaceAt,
 } from '../data/rooms';
 
 export const WALL_HEIGHT = 4;
@@ -311,21 +310,4 @@ export function getColumnPositions(patio = PATIO) {
     );
   });
   return [...positions.values()];
-}
-
-/**
- * Material del piso bajo un punto, para el sonido de los pasos: concreto en
- * las salas, baldosa en la galería del patio y piedra en el centro del patio
- * y en el vestíbulo. Fuera del museo, null.
- */
-export function getFloorSurface(point) {
-  const space = getSpaceAt(point);
-  if (!space) return null;
-  if (space.color) return 'concreto';
-  if (!space.openSky) return 'piedra';
-  const half = (space.bounds.maxX - space.bounds.minX) / 2 - GALLERY_DEPTH;
-  const center = getRoomCenter(space);
-  const inCourtyard =
-    Math.abs(point.x - center.x) < half && Math.abs(point.z - center.z) < half;
-  return inCourtyard ? 'piedra' : 'baldosa';
 }

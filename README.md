@@ -176,10 +176,6 @@ Las salas rodean un patio abierto con una fuente, como las casas coloniales dond
 - `InfoPanel` es una placa sobre el muro con el título, legible de lejos. A menos de 2 m se abre encima el panel HTML 3D (`Html` de drei en modo `transform`, 480 px = 1,2 m) con el texto y la imagen o el video; al alejarse se cierra.
 - Con el cursor capturado los clics llegan a la escena, no al HTML: el video se reproduce o pausa apuntando a la placa con la mira y haciendo clic. Se descarga solo al reproducirlo (`preload="none"`) y se detiene al alejarse.
 
-### Pasos
-
-- Al caminar suenan pasos grabados (`scene/footstepSound.js`): cinco tomas de pasos sobre concreto del paquete «Impact Sounds» de [Kenney](https://kenney.nl/assets/impact-sounds) (CC0), en `public/audio/pasos/`. Cada paso usa una toma al azar, distinta de la anterior, y el tono varía un poco según el piso (`getFloorSurface`: piedra, baldosa o concreto). Un paso cada 0,75 m, más espaciados al correr (`lib/steps.js`); contra un muro no suenan. Usan el volumen del menú de opciones.
-
 ### Cuadros
 
 - `data/paintings.js` define 8 cuadros (dos por sala) de Wikimedia Commons, con título, autor, fecha y licencia: obras de Theodor de Bry, Gregorio Vásquez de Arce y Ceballos, José Gil de Castro, Epifanio Garay y Ricardo Acevedo Bernal, y una fotografía de la Laguna de Guatavita. Las imágenes, comprimidas a JPEG de hasta 1024 px, están en `public/media/cuadros/`.
