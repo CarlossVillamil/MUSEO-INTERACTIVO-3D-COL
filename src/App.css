@@ -667,3 +667,47 @@
   font-size: 11px;
   color: var(--cal-soft);
 }
+
+/* ── Modo de prueba (barra del facilitador) ──────────────────────── */
+
+.facilitator {
+  pointer-events: auto;
+  position: absolute;
+  z-index: 10;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  font-size: var(--step--1);
+  color: var(--cal);
+  background: rgb(16 23 42 / 0.92);
+  border: 1px solid var(--cal-faint);
+  border-radius: 2px;
+}
+
+.facilitator .button {
+  padding: 0.45em 0.9em;
+  font-size: var(--step--1);
+}
+
+.facilitator__field {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.facilitator input {
+  padding: 0.3rem 0.4rem;
+  font: inherit;
+  color: var(--cal);
+  background: transparent;
+  border: 1px solid var(--cal-faint);
+  border-radius: 2px;
+}
+
+.facilitator__count {
+  color: var(--cal-soft);
+  font-variant-numeric: tabular-nums;
+}

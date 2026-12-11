@@ -6,6 +6,7 @@ import { MEDIA_BASE_URL } from '../../data/panels';
 import { PALETTE, mixColors } from '../../scene/palette';
 import { getHorizontalDistance } from '../../scene/proximity';
 import { useMuseumStore } from '../../store/useMuseumStore';
+import { useSessionStore } from '../../store/useSessionStore';
 
 // A menos de 2 m el panel se abre; se cierra al alejarse un poco más, para
 // que no parpadee justo en el límite
@@ -70,6 +71,8 @@ export default function InfoPanel({ panel, placement, color }) {
     if (near === nearRef.current) return;
     nearRef.current = near;
     setIsNear(near);
+    if (near)
+      useSessionStore.getState().logEvent('panel-open', { panelId: panel.id });
     // Al alejarse, el video se detiene donde iba
     if (!near) {
       videoRef.current?.pause();
@@ -85,6 +88,7 @@ export default function InfoPanel({ panel, placement, color }) {
     const video = videoRef.current;
     if (!video) return;
     if (video.paused) {
+      useSessionStore.getState().logEvent('video-play', { panelId: panel.id });
       video.play().then(
         () => setIsPlaying(true),
         () => setIsPlaying(false)
