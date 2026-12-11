@@ -5,6 +5,7 @@ import {
   useMuseumStore,
   selectSelectedArtifact,
 } from '../../store/useMuseumStore';
+import { useSettingsStore } from '../../store/useSettingsStore';
 
 /**
  * Ficha técnica del artefacto seleccionado: nombre, época, cultura y
@@ -25,6 +26,8 @@ function AudioGuideControls({ artifact }) {
   const cueIndex = useMuseumStore((s) => s.audioCueIndex);
   const playAudioGuide = useMuseumStore((s) => s.playAudioGuide);
   const pauseAudioGuide = useMuseumStore((s) => s.pauseAudioGuide);
+  // Los subtítulos se pueden desactivar en el menú de opciones
+  const subtitles = useSettingsStore((s) => s.subtitles);
   const guide = getAudioGuide(artifact.id);
 
   if (!guide) return null;
@@ -42,7 +45,7 @@ function AudioGuideControls({ artifact }) {
       >
         {AUDIO_LABELS[status]}
       </button>
-      {status !== 'idle' && (
+      {subtitles && status !== 'idle' && (
         <p className="sheet__caption" aria-live="polite">
           {caption}
         </p>

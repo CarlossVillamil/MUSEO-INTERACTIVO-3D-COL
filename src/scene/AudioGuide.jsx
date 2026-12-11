@@ -8,6 +8,7 @@ import {
   getCueIndexAt,
 } from '../data/audioguides';
 import { useMuseumStore } from '../store/useMuseumStore';
+import { useSettingsStore } from '../store/useSettingsStore';
 import { getArtifactPosition } from './layout';
 
 // La voz se oye con todo su volumen hasta 1,5 m de la pieza y se atenúa al
@@ -55,6 +56,9 @@ function createPlayer(onEnded) {
       element.pause();
       if (element.src) element.currentTime = 0;
     },
+    setVolume(volume) {
+      listener.setMasterVolume(volume);
+    },
     currentTime: () => element.currentTime,
   };
 }
@@ -89,6 +93,11 @@ export default function AudioGuide() {
   const player = useAudioPlayer(camera, scene);
   const artifactId = useMuseumStore((s) => s.selectedArtifactId);
   const status = useMuseumStore((s) => s.audioStatus);
+  const volume = useSettingsStore((s) => s.volume);
+
+  useEffect(() => {
+    player.setVolume(volume);
+  }, [player, volume]);
 
   useEffect(() => {
     const guide = artifactId && getAudioGuide(artifactId);

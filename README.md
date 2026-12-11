@@ -46,6 +46,7 @@ Pasos aplicados: conversión de materiales _spec/gloss_ a _metal/rough_ (three.j
 | Ver ficha técnica  | Apuntar a una vitrina con la mira y clic    |
 | Cerrar ficha       | `Esc` o botón «Cerrar»                      |
 | Pausar / liberar   | `Esc`                                       |
+| Opciones           | `Esc` y luego «Opciones»                    |
 | Mostrar mapa       | `M`                                         |
 
 ## Arquitectura
@@ -158,6 +159,10 @@ Las salas rodean un patio abierto con una fuente, como las casas coloniales dond
 - `pnpm generate:audioguides` (Windows, con ffmpeg en el PATH) arma el guion de cada pieza (nombre, cultura y época, descripción), locuta cada frase con la voz en español de Windows y genera `public/audio/<id>.mp3` y `src/data/audioguides.json` con el tiempo de cada frase. `scripts/lib/audioguide.js` adapta el texto para la voz («d.C.» → «después de Cristo», siglos en números, rangos con «a»).
 - En la ficha, «Escuchar audioguía» pide al store reproducir; `scene/AudioGuide` lo hace con audio posicional (`PositionalAudio` de three) que sale de la vitrina, y en cada cuadro informa la frase que suena. La ficha la muestra como subtítulo.
 - Cerrar la ficha (Esc o «Cerrar») detiene la audioguía.
+
+### Menú de opciones
+
+- En la pausa (`Esc`), «Opciones» permite ajustar el volumen de la audioguía y los videos, la sensibilidad del mouse (0,3× a 2,5×) y activar o desactivar los subtítulos de la audioguía. `store/useSettingsStore.js` guarda las preferencias en el navegador (`localStorage`), así que se recuerdan entre visitas; si el navegador no lo permite, funcionan igual durante la visita.
 
 ### Modo de inspección
 

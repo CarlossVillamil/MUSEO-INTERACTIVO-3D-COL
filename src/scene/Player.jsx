@@ -5,6 +5,7 @@ import { CapsuleCollider, RigidBody, useRapier } from '@react-three/rapier';
 import { Vector3 } from 'three';
 import { SPAWN_POINT, getRoomAt } from '../data/rooms';
 import { useMuseumStore } from '../store/useMuseumStore';
+import { useSettingsStore } from '../store/useSettingsStore';
 import { EYE_HEIGHT, WALK_SPEED, getMoveDirection } from './movement';
 
 // Margen para que la rotación vertical no llegue a los polos ni invierta la cámara
@@ -66,6 +67,8 @@ export default function Player() {
   const [, getKeys] = useKeyboardControls();
   const pause = useMuseumStore((s) => s.pause);
   const resume = useMuseumStore((s) => s.resume);
+  // Sensibilidad del mouse elegida en el menú de opciones
+  const mouseSensitivity = useSettingsStore((s) => s.mouseSensitivity);
 
   // El clic en «Entrar al museo» actualiza el store antes de llegar al
   // documento, así que ese mismo clic ya captura el cursor
@@ -148,6 +151,7 @@ export default function Player() {
       <PointerLockControls
         ref={controlsRef}
         selector={NO_AUTO_LOCK}
+        pointerSpeed={mouseSensitivity}
         minPolarAngle={PITCH_MARGIN}
         maxPolarAngle={Math.PI - PITCH_MARGIN}
         onLock={resume}
