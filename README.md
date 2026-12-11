@@ -176,6 +176,17 @@ Las salas rodean un patio abierto con una fuente, como las casas coloniales dond
 - `InfoPanel` es una placa sobre el muro con el título, legible de lejos. A menos de 2 m se abre encima el panel HTML 3D (`Html` de drei en modo `transform`, 480 px = 1,2 m) con el texto y la imagen o el video; al alejarse se cierra.
 - Con el cursor capturado los clics llegan a la escena, no al HTML: el video se reproduce o pausa apuntando a la placa con la mira y haciendo clic. Se descarga solo al reproducirlo (`preload="none"`) y se detiene al alejarse.
 
+### Vestíbulo: presentación del proyecto
+
+- El visitante empieza al fondo del vestíbulo, mirando al patio por la arcada (`SPAWN_POINT` en `data/rooms.js`).
+- El vestíbulo funciona como sala de presentación y portafolio (`PortfolioHall`, datos en `data/portfolio.js`): a la izquierda, una placa con el proyecto, su autor, el programa y el escudo de la Universidad del Valle (dominio público, de Wikimedia Commons, en `public/media/portafolio/`); a la derecha, las habilidades usadas en el proyecto.
+- GitHub y LinkedIn se exhiben como piezas: su logo flota y se mece sobre un pedestal (`ContactIcon`, que extruye el trazado SVG de Simple Icons, CC0). Con la mira encima crece y su cartela dice «Clic para abrir»; un clic abre el perfil en una pestaña nueva.
+
+### Patio
+
+- `Plants` dibuja palmas en las esquinas del jardín, arbustos junto a la fuente y dos palmas a lado y lado de la arcada, en macetas de barro con collider (`getPlantPlacements`).
+- Sobre el patio hay 12 nubes (`SkyDome`).
+
 ### Cuadros
 
 - `data/paintings.js` define 14 cuadros de Wikimedia Commons, con título, autor, fecha y licencia: obras de Theodor de Bry, Gregorio Vásquez de Arce y Ceballos, José Gil de Castro, Epifanio Garay, Ricardo Acevedo Bernal, Joaquín Gutiérrez, José María Espinosa y Frederic Edwin Church, fotografías de Bogotá hacia 1900 (una de Henri Louis Duperly) y fotografías actuales de la Laguna de Guatavita y de Ciudad Perdida. Las imágenes, comprimidas a JPEG de hasta 1024 px, están en `public/media/cuadros/`.

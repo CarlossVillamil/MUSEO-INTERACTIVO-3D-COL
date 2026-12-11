@@ -34,8 +34,11 @@ export const COMMON_AREAS = [
   },
 ];
 
-/** Punto de inicio del visitante: en el vestíbulo, mirando al patio. */
-export const SPAWN_POINT = { x: 0, z: 2.5 };
+/**
+ * Punto de inicio del visitante: al fondo del vestíbulo, mirando al patio
+ * por la arcada, con la presentación del proyecto a los lados.
+ */
+export const SPAWN_POINT = { x: 0, z: 7.2 };
 
 /**
  * Salas en el orden del recorrido. `color` es el color de sus muros: cada

@@ -44,7 +44,8 @@ describe('getObjectColliders', () => {
   );
 
   it('cada pieza exhibida tiene el collider de su pedestal', () => {
-    expect(pedestals).toHaveLength(ARTIFACTS.length);
+    // Más los dos pedestales de los enlaces de contacto del vestíbulo
+    expect(pedestals).toHaveLength(ARTIFACTS.length + 2);
   });
 
   it('el pedestal llega a la altura del cuerpo del visitante y sigue el giro de su vitrina', () => {
@@ -76,5 +77,15 @@ describe('muebles de las salas', () => {
     );
     expect(centralWalls).toHaveLength(4);
     expect(benches).toHaveLength(4);
+  });
+});
+
+describe('vestíbulo y patio', () => {
+  it('cada maceta tiene un collider cilíndrico apoyado en el piso', () => {
+    const pots = getObjectColliders().filter(
+      (o) => o.shape === 'cylinder' && o.radius < 0.5
+    );
+    expect(pots).toHaveLength(10);
+    pots.forEach((pot) => expect(pot.position[1]).toBeCloseTo(pot.halfHeight));
   });
 });

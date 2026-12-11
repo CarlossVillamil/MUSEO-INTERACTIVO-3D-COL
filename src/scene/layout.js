@@ -352,3 +352,51 @@ export function getBenchPlacement(room, paintingCount) {
     rotationY,
   };
 }
+
+// Vestíbulo: presentación del proyecto (muro oeste), habilidades (muro
+// este) y los enlaces de contacto sobre dos pedestales frente a este último
+const VESTIBULE = COMMON_AREAS.find((area) => area.id === 'vestibulo');
+const STAND_INSET = 0.8;
+
+/** Pedestales de los enlaces de contacto, flanqueando el muro de habilidades. */
+export function getContactStands(count) {
+  const { maxX, minZ, maxZ } = VESTIBULE.bounds;
+  const middle = (minZ + maxZ) / 2;
+  const offsets = [-2.3, 2.3];
+  return offsets.slice(0, count).map((dz) => ({
+    x: maxX - STAND_INSET,
+    z: middle + dz,
+    rotationY: -Math.PI / 2,
+  }));
+}
+
+// Macetas: palmas en las esquinas del jardín del patio, arbustos en sus
+// diagonales junto a la fuente y un par de palmas a lado y lado de la arcada
+export const POT_RADIUS = { palma: 0.38, arbusto: 0.3 };
+export const POT_HEIGHT = 0.6;
+
+export function getPlantPlacements() {
+  const { x, z } = PATIO_CENTER;
+  const corner = 3.3;
+  const near = 2.1;
+  const diagonals = [
+    [-1, -1],
+    [1, -1],
+    [-1, 1],
+    [1, 1],
+  ];
+  return [
+    ...diagonals.map(([sx, sz]) => ({
+      kind: 'palma',
+      x: x + sx * corner,
+      z: z + sz * corner,
+    })),
+    ...diagonals.map(([sx, sz]) => ({
+      kind: 'arbusto',
+      x: x + sx * near,
+      z: z + sz * near,
+    })),
+    { kind: 'palma', x: -5.1, z: 0.6 },
+    { kind: 'palma', x: 5.1, z: 0.6 },
+  ];
+}

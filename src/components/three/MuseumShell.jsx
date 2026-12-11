@@ -13,6 +13,8 @@ import {
 import { PALETTE, getWallColor, mixColors } from '../../scene/palette';
 import { getSurfaceTexture } from '../../scene/textures';
 import DoorFrames from './DoorFrames';
+import Plants from './Plants';
+import PortfolioHall from './PortfolioHall';
 
 const FACE_THICKNESS = 0.1;
 const ZOCALO_HEIGHT = 0.9;
@@ -333,6 +335,8 @@ export default function MuseumShell() {
       ))}
       <Gallery patio={patio} />
       <Fountain />
+      <Plants />
+      <PortfolioHall />
       <DoorFrames />
       {segments.map((segment, i) => (
         <WallSegment key={i} segment={segment} />

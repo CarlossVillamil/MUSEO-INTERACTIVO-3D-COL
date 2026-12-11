@@ -1,18 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { getArtifactById } from '../data/artifacts';
 import { getWallPaintingsByRoom } from '../data/paintings';
-import { DOORS, ROOMS } from '../data/rooms';
+import { COMMON_AREAS, DOORS, ROOMS, SPAWN_POINT } from '../data/rooms';
 import {
   DOOR_HEIGHT,
+  FOUNTAIN_RADIUS,
+  PATIO_CENTER,
   PEDESTAL_WIDTH,
   WALL_HEIGHT,
   getArtifactPosition,
-  getColumnPositions,
   getBenchPlacement,
   getCentralWall,
+  getColumnPositions,
+  getContactStands,
   getExhibitSlots,
   getPaintingPlacements,
   getPanelPlacements,
+  getPlantPlacements,
   getSpotPlacement,
   getWallSegments,
 } from './layout';
@@ -299,6 +303,36 @@ describe('getCentralWall y getBenchPlacement', () => {
           Math.hypot(bench.x - slot.x, bench.z - slot.z),
           room.id
         ).toBeGreaterThan(1.2)
+      );
+    });
+  });
+});
+
+describe('getContactStands y getPlantPlacements', () => {
+  const vestibule = COMMON_AREAS.find((area) => area.id === 'vestibulo');
+  const inside = ({ x, z }, { minX, maxX, minZ, maxZ }) =>
+    x > minX && x < maxX && z > minZ && z < maxZ;
+
+  it('los pedestales de contacto quedan en el vestíbulo, lejos del punto de inicio', () => {
+    const stands = getContactStands(2);
+    expect(stands).toHaveLength(2);
+    stands.forEach((stand) => {
+      expect(inside(stand, vestibule.bounds)).toBe(true);
+      expect(
+        Math.hypot(stand.x - SPAWN_POINT.x, stand.z - SPAWN_POINT.z)
+      ).toBeGreaterThan(2);
+    });
+  });
+
+  it('las plantas no se cruzan con la fuente, las columnas ni los pedestales', () => {
+    const plants = getPlantPlacements();
+    const obstacles = [...getColumnPositions(), ...getContactStands(2)];
+    plants.forEach((plant) => {
+      expect(
+        Math.hypot(plant.x - PATIO_CENTER.x, plant.z - PATIO_CENTER.z)
+      ).toBeGreaterThan(FOUNTAIN_RADIUS + 0.9);
+      obstacles.forEach((o) =>
+        expect(Math.hypot(plant.x - o.x, plant.z - o.z)).toBeGreaterThan(0.8)
       );
     });
   });

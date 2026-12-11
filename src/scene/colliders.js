@@ -1,5 +1,6 @@
 import { getArtifactsByRoom } from '../data/artifacts';
 import { getWallPaintingsByRoom } from '../data/paintings';
+import { CONTACT_LINKS } from '../data/portfolio';
 import { ROOMS } from '../data/rooms';
 import {
   BENCH,
@@ -7,11 +8,15 @@ import {
   FOUNTAIN_RADIUS,
   PATIO_CENTER,
   PEDESTAL_HEIGHT,
+  POT_HEIGHT,
+  POT_RADIUS,
   PEDESTAL_WIDTH,
   getBenchPlacement,
   getCentralWall,
   getColumnPositions,
+  getContactStands,
   getExhibitSlots,
+  getPlantPlacements,
   getWallSegments,
 } from './layout';
 
@@ -51,7 +56,8 @@ const FOUNTAIN_HALF_HEIGHT = 0.25;
 /**
  * Colliders estáticos de los objetos del recorrido: el pedestal de cada
  * vitrina ocupada (girado como su vitrina), el muro exento y la banca de
- * cada sala, las columnas de la galería y el brocal de la fuente.
+ * cada sala, las columnas de la galería, el brocal de la fuente, los
+ * pedestales de los enlaces de contacto del vestíbulo y las macetas.
  */
 export function getObjectColliders() {
   const pedestals = ROOMS.flatMap((room) =>
@@ -116,5 +122,32 @@ export function getObjectColliders() {
     ];
   });
 
-  return [...pedestals, ...columns, fountain, ...furniture];
+  const contactStands = getContactStands(CONTACT_LINKS.length).map(
+    ({ x, z, rotationY }) => ({
+      shape: 'cuboid',
+      position: [x, PEDESTAL_HEIGHT / 2, z],
+      rotationY,
+      halfExtents: [
+        PEDESTAL_WIDTH / 2,
+        PEDESTAL_HEIGHT / 2,
+        PEDESTAL_WIDTH / 2,
+      ],
+    })
+  );
+  const pots = getPlantPlacements().map(({ kind, x, z }) => ({
+    shape: 'cylinder',
+    position: [x, POT_HEIGHT / 2, z],
+    rotationY: 0,
+    halfHeight: POT_HEIGHT / 2,
+    radius: POT_RADIUS[kind],
+  }));
+
+  return [
+    ...pedestals,
+    ...columns,
+    fountain,
+    ...furniture,
+    ...contactStands,
+    ...pots,
+  ];
 }
