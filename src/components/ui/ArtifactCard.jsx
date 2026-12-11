@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { getAudioGuide } from '../../data/audioguides';
 import { getRoomById } from '../../data/rooms';
 import {
   useMuseumStore,
@@ -7,10 +8,49 @@ import {
 
 /**
  * Ficha técnica del artefacto seleccionado: nombre, época, cultura y
- * descripción. Desde ella se abre el modo de inspección, y se cierra con el
- * botón Cerrar o con Esc. Solo lee y escribe
- * en el store global; no depende de la escena 3D.
+ * descripción. Desde ella se escucha su audioguía con subtítulos, se abre
+ * el modo de inspección, y se cierra con el botón Cerrar o con Esc (lo que
+ * también detiene la audioguía). Solo lee y escribe en el store global; no
+ * depende de la escena 3D.
  */
+const AUDIO_LABELS = {
+  idle: 'Escuchar audioguía',
+  playing: 'Pausar audioguía',
+  paused: 'Continuar audioguía',
+};
+
+/** Botón de la audioguía y subtítulos de la frase que suena. */
+function AudioGuideControls({ artifact }) {
+  const status = useMuseumStore((s) => s.audioStatus);
+  const cueIndex = useMuseumStore((s) => s.audioCueIndex);
+  const playAudioGuide = useMuseumStore((s) => s.playAudioGuide);
+  const pauseAudioGuide = useMuseumStore((s) => s.pauseAudioGuide);
+  const guide = getAudioGuide(artifact.id);
+
+  if (!guide) return null;
+
+  const caption = cueIndex >= 0 ? guide.cues[cueIndex].text : '';
+  const handleClick = status === 'playing' ? pauseAudioGuide : playAudioGuide;
+
+  return (
+    <div className="sheet__audio">
+      <button
+        type="button"
+        className="button button--quiet"
+        onClick={handleClick}
+        aria-pressed={status === 'playing'}
+      >
+        {AUDIO_LABELS[status]}
+      </button>
+      {status !== 'idle' && (
+        <p className="sheet__caption" aria-live="polite">
+          {caption}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export default function ArtifactCard() {
   const artifact = useMuseumStore(selectSelectedArtifact);
   const clearSelection = useMuseumStore((s) => s.clearSelection);
@@ -53,6 +93,7 @@ export default function ArtifactCard() {
         </div>
       </dl>
       <p className="sheet__description">{artifact.description}</p>
+      <AudioGuideControls artifact={artifact} />
       <div className="sheet__actions">
         <button
           type="button"

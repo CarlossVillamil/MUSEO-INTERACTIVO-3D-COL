@@ -1,4 +1,11 @@
-import { COMMON_AREAS, DOORS, SPACES, getRoomCenter } from '../data/rooms';
+import { getArtifactsByRoom } from '../data/artifacts';
+import {
+  COMMON_AREAS,
+  DOORS,
+  SPACES,
+  getRoomById,
+  getRoomCenter,
+} from '../data/rooms';
 
 export const WALL_HEIGHT = 4;
 export const DOOR_HEIGHT = 2.7;
@@ -170,6 +177,19 @@ export function getExhibitSlots(room, doors = DOORS) {
       return { x, z, rotationY: Math.atan2(center.x - x, center.z - z) };
     });
   });
+}
+
+/**
+ * Centro de un artefacto exhibido, en coordenadas del museo: sobre su
+ * pedestal, en la vitrina que le toca por su orden en el catálogo.
+ */
+export function getArtifactPosition(artifact) {
+  const room = getRoomById(artifact.roomId);
+  const index = getArtifactsByRoom(room.id).findIndex(
+    (item) => item.id === artifact.id
+  );
+  const slot = getExhibitSlots(room).at(index);
+  return { x: slot.x, y: PEDESTAL_HEIGHT + artifact.size / 2, z: slot.z };
 }
 
 // Paneles informativos: sobre el muro frente a la entrada, entre las

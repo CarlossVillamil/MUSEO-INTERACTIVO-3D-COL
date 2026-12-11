@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { getArtifactById } from '../data/artifacts';
 import { DOORS, ROOMS } from '../data/rooms';
 import {
   DOOR_HEIGHT,
   PEDESTAL_WIDTH,
   WALL_HEIGHT,
+  getArtifactPosition,
   getColumnPositions,
   getExhibitSlots,
   getPanelPlacements,
@@ -205,6 +207,19 @@ describe('getPanelPlacements', () => {
       expect(
         front.x * (center.x - panel.x) + front.z * (center.z - panel.z)
       ).toBeGreaterThan(0);
+    });
+  });
+});
+
+describe('getArtifactPosition', () => {
+  it('ubica la pieza sobre el pedestal de su vitrina', () => {
+    const artifact = getArtifactById('pechera-tairona');
+    const room = ROOMS.find((r) => r.id === artifact.roomId);
+    const [slot] = getExhibitSlots(room);
+    expect(getArtifactPosition(artifact)).toEqual({
+      x: slot.x,
+      y: 1 + artifact.size / 2,
+      z: slot.z,
     });
   });
 });

@@ -11,6 +11,7 @@
     "test:watch": "vitest",
     "preview": "vite preview",
     "optimize:models": "node scripts/optimize-models.js",
+    "generate:audioguides": "node scripts/generate-audioguides.js",
     "format": "prettier --write \"src/**/*.{js,jsx,ts,tsx,json,css,md}\""
   },
   "dependencies": {

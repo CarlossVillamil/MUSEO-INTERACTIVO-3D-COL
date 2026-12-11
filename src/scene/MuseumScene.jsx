@@ -12,6 +12,7 @@ import { ROOM_COMPONENTS } from '../rooms';
 import ExhibitLights from '../components/three/ExhibitLights';
 import MuseumColliders from '../components/three/MuseumColliders';
 import MuseumShell from '../components/three/MuseumShell';
+import AudioGuide from './AudioGuide';
 import DebugPanel from './DebugPanel';
 import { LoadingTracker, SceneReady } from './LoadingTracker';
 import MuseumEnvironment from './MuseumEnvironment';
@@ -86,6 +87,7 @@ export default function MuseumScene() {
         <directionalLight position={[3, 5, 4]} intensity={0.35} />
         <PatioLight />
         <ExhibitLights />
+        <AudioGuide />
         <Suspense fallback={null}>
           <Physics>
             <MuseumColliders />

@@ -166,6 +166,43 @@ describe('useMuseumStore', () => {
     expect(selectIsNavigating(useMuseumStore.getState())).toBe(false);
   });
 
+  // Escenario: Reproducir audioguía
+  it('reproduce y pausa la audioguía solo con una ficha abierta', () => {
+    const { playAudioGuide, pauseAudioGuide, selectArtifact } =
+      useMuseumStore.getState();
+
+    playAudioGuide();
+    expect(useMuseumStore.getState().audioStatus).toBe('idle');
+
+    selectArtifact('popora-de-oro');
+    playAudioGuide();
+    expect(useMuseumStore.getState().audioStatus).toBe('playing');
+    pauseAudioGuide();
+    expect(useMuseumStore.getState().audioStatus).toBe('paused');
+  });
+
+  // Escenario: Salir de la exhibición
+  it('al cerrar la ficha la audioguía se detiene', () => {
+    const { selectArtifact, playAudioGuide, setAudioCue, clearSelection } =
+      useMuseumStore.getState();
+    selectArtifact('popora-de-oro');
+    playAudioGuide();
+    setAudioCue(1);
+
+    clearSelection();
+    expect(useMuseumStore.getState().audioStatus).toBe('idle');
+    expect(useMuseumStore.getState().audioCueIndex).toBe(-1);
+  });
+
+  it('al terminar el audio vuelve a reposo', () => {
+    const { selectArtifact, playAudioGuide, finishAudioGuide } =
+      useMuseumStore.getState();
+    selectArtifact('popora-de-oro');
+    playAudioGuide();
+    finishAudioGuide();
+    expect(useMuseumStore.getState().audioStatus).toBe('idle');
+  });
+
   it('devuelve null para un artefacto inexistente', () => {
     useMuseumStore.getState().selectArtifact('no-existe');
     expect(selectSelectedArtifact(useMuseumStore.getState())).toBeNull();

@@ -153,6 +153,12 @@ Las salas rodean un patio abierto con una fuente, como las casas coloniales dond
 - Paredes, piso y bases no tienen eventos: un clic sobre ellos no hace nada.
 - `prepareModel` calcula las normales de los escaneos que no las traen, porque el contorno las necesita.
 
+### Audioguía
+
+- `pnpm generate:audioguides` (Windows, con ffmpeg en el PATH) arma el guion de cada pieza (nombre, cultura y época, descripción), locuta cada frase con la voz en español de Windows y genera `public/audio/<id>.mp3` y `src/data/audioguides.json` con el tiempo de cada frase. `scripts/lib/audioguide.js` adapta el texto para la voz («d.C.» → «después de Cristo», siglos en números, rangos con «a»).
+- En la ficha, «Escuchar audioguía» pide al store reproducir; `scene/AudioGuide` lo hace con audio posicional (`PositionalAudio` de three) que sale de la vitrina, y en cada cuadro informa la frase que suena. La ficha la muestra como subtítulo.
+- Cerrar la ficha (Esc o «Cerrar») detiene la audioguía.
+
 ### Modo de inspección
 
 - Desde la ficha, «Inspeccionar en 3D» activa `isInspecting` en el store. `scene/InspectionScene` abre un lienzo propio sobre el museo con la pieza aislada y centrada (`InspectedArtifact`, normalizada a 1 m).

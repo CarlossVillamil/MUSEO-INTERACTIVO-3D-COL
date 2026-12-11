@@ -25,6 +25,10 @@ export const useMuseumStore = create((set) => ({
   isInspecting: false,
   // Cambia cada vez que el visitante pide restablecer la vista de inspección
   inspectionResetCount: 0,
+  // Audioguía de la pieza seleccionada: la interfaz pide reproducir o
+  // pausar (`audioStatus`) y la escena informa la frase que suena
+  audioStatus: 'idle',
+  audioCueIndex: -1,
   isPaused: false,
   isMapOpen: false,
 
@@ -33,7 +37,12 @@ export const useMuseumStore = create((set) => ({
   enterMuseum: () => set({ hasEntered: true }),
   enterRoom: (roomId) => set({ currentRoomId: roomId }),
   setPlayerPosition: (x, z) => set({ playerPosition: { x, z } }),
-  selectArtifact: (artifactId) => set({ selectedArtifactId: artifactId }),
+  selectArtifact: (artifactId) =>
+    set({
+      selectedArtifactId: artifactId,
+      audioStatus: 'idle',
+      audioCueIndex: -1,
+    }),
   aimArtifact: (artifactId) => set({ aimedArtifactId: artifactId }),
   // Solo deja de apuntar si la mira salió del mismo artefacto: al pasar de
   // una pieza a otra, la salida de la anterior puede llegar después
@@ -41,7 +50,24 @@ export const useMuseumStore = create((set) => ({
     set((state) =>
       state.aimedArtifactId === artifactId ? { aimedArtifactId: null } : {}
     ),
-  clearSelection: () => set({ selectedArtifactId: null, isInspecting: false }),
+  // Cerrar la ficha también detiene su audioguía
+  clearSelection: () =>
+    set({
+      selectedArtifactId: null,
+      isInspecting: false,
+      audioStatus: 'idle',
+      audioCueIndex: -1,
+    }),
+  playAudioGuide: () =>
+    set((state) =>
+      state.selectedArtifactId ? { audioStatus: 'playing' } : {}
+    ),
+  pauseAudioGuide: () =>
+    set((state) =>
+      state.audioStatus === 'playing' ? { audioStatus: 'paused' } : {}
+    ),
+  finishAudioGuide: () => set({ audioStatus: 'idle', audioCueIndex: -1 }),
+  setAudioCue: (index) => set({ audioCueIndex: index }),
   startInspection: () =>
     set((state) => ({ isInspecting: state.selectedArtifactId !== null })),
   stopInspection: () => set({ isInspecting: false }),
