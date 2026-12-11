@@ -14,6 +14,7 @@ export const PALETTE = {
   baldosa: '#94553a',
   concreto: '#3b3733',
   maderaTecho: '#5b4030',
+  madera: '#3f2a1d',
   agua: '#1f3a42',
   cielo: '#c9d4d8',
 };
