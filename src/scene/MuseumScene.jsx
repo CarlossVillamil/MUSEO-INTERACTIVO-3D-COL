@@ -8,6 +8,7 @@ import { ROOM_COMPONENTS } from '../rooms';
 import ExhibitLights from '../components/three/ExhibitLights';
 import MuseumColliders from '../components/three/MuseumColliders';
 import MuseumShell from '../components/three/MuseumShell';
+import DebugPanel from './DebugPanel';
 import { LoadingTracker, SceneReady } from './LoadingTracker';
 import MuseumEnvironment from './MuseumEnvironment';
 import PatioLight from './PatioLight';
@@ -80,6 +81,7 @@ export default function MuseumScene() {
           <SceneReady />
         </Suspense>
         <PostEffects />
+        <DebugPanel />
       </Canvas>
     </KeyboardControls>
   );

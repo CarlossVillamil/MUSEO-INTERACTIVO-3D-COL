@@ -182,6 +182,10 @@ Campos opcionales: `tint` (color uniforme que reemplaza la textura), `rotation` 
 
 Cada vitrina de la sala actual recibe un spotlight (`ExhibitLights`) que proyecta la sombra del artefacto sobre su base. Su intensidad sube de forma gradual cuando el visitante está a menos de 3 m (`scene/proximity.js`).
 
+### Panel de rendimiento
+
+En desarrollo, agregar `?debug` a la URL (`http://localhost:5173/?debug`) muestra el panel de `r3f-perf`: tiempo de GPU y CPU por cuadro, FPS, draw calls, triángulos y la memoria de GPU en uso (geometrías, texturas y shaders). `scene/DebugPanel.jsx` lo carga de forma diferida y solo en desarrollo: no forma parte del build de producción.
+
 ### Advertencias de dependencias
 
 `src/lib/threeConsole.js` filtra, mediante la API oficial `setConsoleFunction` de three.js, solo las advertencias causadas por dependencias que no podemos corregir:
