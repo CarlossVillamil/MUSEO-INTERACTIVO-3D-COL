@@ -199,3 +199,37 @@ export function getSurfaceTexture(kind, color, width, height) {
   texture.needsUpdate = true;
   return texture;
 }
+
+let cloudTextureUrl = null;
+
+/**
+ * Textura de una bocanada de nube para las nubes del cielo (drei <Cloud>):
+ * varias manchas blancas difusas sobre fondo transparente, dibujadas en un
+ * canvas en lugar de descargarse de un CDN. Devuelve un data URL.
+ */
+export function getCloudTextureUrl() {
+  if (cloudTextureUrl) return cloudTextureUrl;
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const rand = random(7);
+  for (let i = 0; i < 70; i++) {
+    const angle = rand() * Math.PI * 2;
+    // Más denso al centro y deshilachado hacia los bordes
+    const distance = Math.sqrt(rand()) * size * 0.3;
+    const x = size / 2 + Math.cos(angle) * distance;
+    const y = size / 2 + Math.sin(angle) * distance * 0.75;
+    const radius = size * (0.05 + rand() * 0.11);
+    const alpha = 0.18 + rand() * 0.22;
+    const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    gradient.addColorStop(0, `rgba(255,255,255,${alpha})`);
+    gradient.addColorStop(0.5, `rgba(255,255,255,${alpha * 0.45})`);
+    gradient.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, size, size);
+  }
+  cloudTextureUrl = canvas.toDataURL('image/png');
+  return cloudTextureUrl;
+}

@@ -162,6 +162,7 @@ Las salas rodean un patio abierto con una fuente, como las casas coloniales dond
 - **Color** (`src/index.css`): índigo profundo para los paneles, cal para el texto y tumbaga (la aleación de oro y cobre de los orfebres) solo para lo que se puede accionar. Cada sala aporta su color (`data/rooms.js`), que se repite en el recorrido de la bienvenida, el plano y el filo de la ficha.
 - **Tipografía**: Newsreader (variable, con tamaño óptico) para títulos y textos de lectura; Archivo para botones, controles e indicaciones. Escala de tercera mayor.
 - **Escena**: mapeo de tonos neutro y oclusión ambiental (`scene/PostEffects.jsx`, N8AO), cámara de 60° y luz de día sobre el patio (`PatioLight`).
+- **Cielo** (`scene/SkyDome.jsx`): cielo físico de drei (`Sky`, dispersión de la luz según el sol) y nubes (`Clouds`) cuya textura se dibuja en un canvas (`getCloudTextureUrl`), sin descargarla de un CDN.
 - La interfaz respeta `prefers-reduced-motion`, muestra el foco del teclado y se adapta a pantallas angostas.
 
 ### Física y movimiento (Rapier)

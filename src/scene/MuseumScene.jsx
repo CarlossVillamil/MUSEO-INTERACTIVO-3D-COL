@@ -17,6 +17,7 @@ import DebugPanel from './DebugPanel';
 import { LoadingTracker, SceneReady } from './LoadingTracker';
 import MuseumEnvironment from './MuseumEnvironment';
 import PatioLight from './PatioLight';
+import SkyDome from './SkyDome';
 import { useMuseumStore } from '../store/useMuseumStore';
 import PostEffects from './PostEffects';
 import { QUALITY, getFpsBounds } from './quality';
@@ -95,6 +96,7 @@ export default function MuseumScene() {
             <Player />
           </Physics>
           <MuseumEnvironment />
+          <SkyDome />
           <MuseumShell />
           {Object.entries(ROOM_COMPONENTS).map(([roomId, RoomComponent]) => (
             <RoomComponent key={roomId} />
