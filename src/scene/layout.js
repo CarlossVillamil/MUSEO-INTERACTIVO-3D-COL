@@ -172,6 +172,36 @@ export function getExhibitSlots(room, doors = DOORS) {
   });
 }
 
+// Paneles informativos: sobre el muro frente a la entrada, entre las
+// vitrinas de ese muro (que están en los desplazamientos -4, 0 y 4)
+const PANEL_OFFSETS = [-2, 2];
+export const PANEL_CENTER_Y = 1.7;
+// Separación del panel respecto del eje del muro (medio grosor + holgura)
+const PANEL_WALL_CLEARANCE = 0.13;
+
+/**
+ * Posición y orientación (rotación en Y, mirando hacia el interior) de los
+ * paneles informativos de una sala, en el muro frente a su entrada.
+ */
+export function getPanelPlacements(room, count, doors = DOORS) {
+  const entrance = doors.find((door) => door.entrance === room.id);
+  const center = getRoomCenter(room);
+  const centerOnAxis = entrance.axis === 'x' ? center.x : center.z;
+  const wallAt = 2 * centerOnAxis - entrance.at;
+  const inward = Math.sign(centerOnAxis - wallAt);
+  const across = wallAt + inward * PANEL_WALL_CLEARANCE;
+  const along = entrance.axis === 'x' ? center.z : center.x;
+  // El panel (cuyo frente es +z) se gira para mirar hacia el interior
+  const rotationY =
+    entrance.axis === 'x' ? (inward * Math.PI) / 2 : inward > 0 ? 0 : Math.PI;
+
+  return PANEL_OFFSETS.slice(0, count).map((offset) => {
+    const x = entrance.axis === 'x' ? across : along + offset;
+    const z = entrance.axis === 'x' ? along + offset : across;
+    return { x, y: PANEL_CENTER_Y, z, rotationY };
+  });
+}
+
 // Spot de cada vitrina: cerca del techo y en diagonal (adelante a la
 // derecha) para que la sombra del artefacto caiga sobre su base y se vea
 // desde el frente

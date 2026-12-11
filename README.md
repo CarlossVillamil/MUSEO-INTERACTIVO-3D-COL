@@ -134,6 +134,12 @@ Las salas rodean un patio abierto con una fuente, como las casas coloniales dond
 - La escena está dentro de `<Physics>` (`@react-three/rapier`). El visitante (`Player`) es un cuerpo cinemático con una cápsula de 0,3 m de radio; en cada cuadro el controlador de personaje de Rapier corrige el paso para que no atraviese ningún collider y lo desliza a lo largo de lo que toca. La cámara sigue al cuerpo a 1,6 m.
 - `scene/colliders.js` genera los colliders estáticos de los muros a partir de los mismos tramos que se dibujan (`getWallSegments`), así que la física coincide con lo que se ve y los vanos de las puertas quedan libres. `getObjectColliders` agrega el pedestal de cada vitrina (girado como ella), las 12 columnas de la galería y el brocal de la fuente. `MuseumColliders` los monta todos como un cuerpo fijo.
 
+### Paneles informativos
+
+- `data/panels.js` define los paneles de cada sala: título, texto y una imagen o un video de `public/media/`, con su autor y licencia de Wikimedia Commons (se muestran al pie del panel). `getPanelPlacements` (`scene/layout.js`) los ubica en el muro frente a la entrada, entre las vitrinas.
+- `InfoPanel` es una placa sobre el muro con el título, legible de lejos. A menos de 2 m se abre encima el panel HTML 3D (`Html` de drei en modo `transform`, 480 px = 1,2 m) con el texto y la imagen o el video; al alejarse se cierra.
+- Con el cursor capturado los clics llegan a la escena, no al HTML: el video se reproduce o pausa apuntando a la placa con la mira y haciendo clic. Se descarga solo al reproducirlo (`preload="none"`) y se detiene al alejarse.
+
 ### Ficha técnica
 
 - Con el cursor capturado no hay puntero en pantalla: el visitante apunta con la mira del centro (`Crosshair`). `MuseumScene` lanza los rayos de los clics desde el centro de la vista, con un alcance de 4 m, y `Artifact` solo responde si la pieza está en la sala actual (los rayos no se detienen en los muros).

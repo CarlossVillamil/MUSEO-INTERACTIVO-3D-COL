@@ -6,6 +6,7 @@ import {
   WALL_HEIGHT,
   getColumnPositions,
   getExhibitSlots,
+  getPanelPlacements,
   getSpotPlacement,
   getWallSegments,
 } from './layout';
@@ -160,5 +161,50 @@ describe('getSpotPlacement', () => {
     // Igual que un objeto hijo del grupo de la vitrina rotado 90°
     expect(position[0]).toBeCloseTo(0.9);
     expect(position[2]).toBeCloseTo(-0.9);
+  });
+});
+
+describe('getPanelPlacements', () => {
+  it('ubica los paneles dentro de la sala, sobre el muro frente a la entrada', () => {
+    // República: se entra por x = 6, el muro de enfrente es x = 18
+    const republica = ROOMS.find((room) => room.id === 'sala-republica');
+    const panels = getPanelPlacements(republica, 2);
+    expect(panels).toHaveLength(2);
+    panels.forEach(({ x, z }) => {
+      expect(x).toBeGreaterThan(17.5);
+      expect(x).toBeLessThan(18);
+      expect(z).toBeGreaterThan(republica.bounds.minZ);
+      expect(z).toBeLessThan(republica.bounds.maxZ);
+    });
+  });
+
+  it('cada panel queda entre dos vitrinas, sin taparlas', () => {
+    ROOMS.forEach((room) => {
+      const slots = getExhibitSlots(room);
+      getPanelPlacements(room, 2).forEach((panel) => {
+        slots.forEach((slot) => {
+          expect(
+            Math.hypot(panel.x - slot.x, panel.z - slot.z)
+          ).toBeGreaterThan(1);
+        });
+      });
+    });
+  });
+
+  it('el panel mira hacia el interior de la sala', () => {
+    ROOMS.forEach((room) => {
+      const [panel] = getPanelPlacements(room, 1);
+      const front = {
+        x: Math.sin(panel.rotationY),
+        z: Math.cos(panel.rotationY),
+      };
+      const center = {
+        x: (room.bounds.minX + room.bounds.maxX) / 2,
+        z: (room.bounds.minZ + room.bounds.maxZ) / 2,
+      };
+      expect(
+        front.x * (center.x - panel.x) + front.z * (center.z - panel.z)
+      ).toBeGreaterThan(0);
+    });
   });
 });
