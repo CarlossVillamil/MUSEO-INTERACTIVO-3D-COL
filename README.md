@@ -180,6 +180,11 @@ Las salas rodean un patio abierto con una fuente, como las casas coloniales dond
 
 - Al caminar suenan pasos sintetizados con Web Audio (`scene/footstepSound.js`, sin archivos de audio): un golpe grave y un roce de ruido filtrado cuyo timbre depende del piso (`getFloorSurface`: piedra, baldosa o concreto). Un paso cada 0,75 m, más espaciados al correr (`lib/steps.js`); contra un muro no suenan. Usan el volumen del menú de opciones.
 
+### Cuadros
+
+- `data/paintings.js` define 8 cuadros (dos por sala) de Wikimedia Commons, con título, autor, fecha y licencia: obras de Theodor de Bry, Gregorio Vásquez de Arce y Ceballos, José Gil de Castro, Epifanio Garay y Ricardo Acevedo Bernal, y una fotografía de la Laguna de Guatavita. Las imágenes, comprimidas a JPEG de hasta 1024 px, están en `public/media/cuadros/`.
+- `getPaintingPlacements` los cuelga en los muros sin puertas que no son el del fondo, entre las vitrinas. `Painting` dibuja el marco dorado, el lienzo (que se carga aparte) y la cartela.
+
 ### Ficha técnica
 
 - Con el cursor capturado no hay puntero en pantalla: el visitante apunta con la mira del centro (`Crosshair`). `MuseumScene` lanza los rayos de los clics desde el centro de la vista, con un alcance de 4 m, y `Artifact` solo responde si la pieza está en la sala actual (los rayos no se detienen en los muros).

@@ -180,6 +180,44 @@ export function getExhibitSlots(room, doors = DOORS) {
   });
 }
 
+// Cuadros: en los muros sin puertas que no son el del fondo (ese lleva los
+// paneles), entre las vitrinas (que están en los desplazamientos -4, 0 y 4)
+const PAINTING_OFFSETS = [-2, 2];
+export const PAINTING_CENTER_Y = 1.85;
+const PAINTING_WALL_CLEARANCE = 0.12;
+
+/**
+ * Posición y orientación (mirando hacia el interior) de los cuadros de una
+ * sala, en sus muros libres.
+ */
+export function getPaintingPlacements(room, count, doors = DOORS) {
+  const center = getRoomCenter(room);
+  const entrance = doors.find((door) => door.entrance === room.id);
+  const centerOnAxis = (axis) => (axis === 'x' ? center.x : center.z);
+  const isFacingEntrance = (wall) =>
+    wall.axis === entrance.axis &&
+    wall.at === 2 * centerOnAxis(wall.axis) - entrance.at;
+  const freeWalls = roomWalls(room.bounds).filter(
+    (wall) =>
+      !isFacingEntrance(wall) &&
+      doorsOnWall(wall.axis, wall.at, wall.from, wall.to, doors).length === 0
+  );
+
+  return freeWalls
+    .flatMap(({ axis, at, from, to, inward }) =>
+      PAINTING_OFFSETS.map((offset) => {
+        const along = (from + to) / 2 + offset;
+        const across = at + inward * PAINTING_WALL_CLEARANCE;
+        const rotationY =
+          axis === 'x' ? (inward * Math.PI) / 2 : inward > 0 ? 0 : Math.PI;
+        return axis === 'x'
+          ? { x: across, y: PAINTING_CENTER_Y, z: along, rotationY }
+          : { x: along, y: PAINTING_CENTER_Y, z: across, rotationY };
+      })
+    )
+    .slice(0, count);
+}
+
 /**
  * Centro de un artefacto exhibido, en coordenadas del museo: sobre su
  * pedestal, en la vitrina que le toca por su orden en el catálogo.

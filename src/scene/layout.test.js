@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getArtifactById } from '../data/artifacts';
+import { getPaintingsByRoom } from '../data/paintings';
 import { DOORS, ROOMS } from '../data/rooms';
 import {
   DOOR_HEIGHT,
@@ -9,6 +10,7 @@ import {
   getColumnPositions,
   getExhibitSlots,
   getFloorSurface,
+  getPaintingPlacements,
   getPanelPlacements,
   getSpotPlacement,
   getWallSegments,
@@ -232,5 +234,40 @@ describe('getFloorSurface', () => {
     expect(getFloorSurface({ x: -5, z: -6 })).toBe('baldosa');
     expect(getFloorSurface({ x: -2, z: -6 })).toBe('piedra');
     expect(getFloorSurface({ x: 40, z: 40 })).toBeNull();
+  });
+});
+
+describe('getPaintingPlacements', () => {
+  it('cada sala tiene lugar para sus cuadros, dentro de la sala', () => {
+    ROOMS.forEach((room) => {
+      const count = getPaintingsByRoom(room.id).length;
+      const placements = getPaintingPlacements(room, count);
+      expect(placements, room.id).toHaveLength(count);
+      placements.forEach(({ x, z }) => {
+        expect(x).toBeGreaterThanOrEqual(room.bounds.minX);
+        expect(x).toBeLessThanOrEqual(room.bounds.maxX);
+        expect(z).toBeGreaterThanOrEqual(room.bounds.minZ);
+        expect(z).toBeLessThanOrEqual(room.bounds.maxZ);
+      });
+    });
+  });
+
+  it('no se cruzan con las puertas ni con los paneles', () => {
+    ROOMS.forEach((room) => {
+      const paintings = getPaintingPlacements(room, 4);
+      const panels = getPanelPlacements(room, 2);
+      paintings.forEach((p) => {
+        panels.forEach((panel) =>
+          expect(Math.hypot(p.x - panel.x, p.z - panel.z)).toBeGreaterThan(1.5)
+        );
+        DOORS.forEach((door) => {
+          const [dx, dz] =
+            door.axis === 'x' ? [door.at, door.center] : [door.center, door.at];
+          expect(Math.hypot(p.x - dx, p.z - dz), room.id).toBeGreaterThan(
+            door.width / 2 + 0.5
+          );
+        });
+      });
+    });
   });
 });
