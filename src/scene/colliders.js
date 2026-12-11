@@ -1,4 +1,14 @@
-import { getWallSegments } from './layout';
+import { getArtifactsByRoom } from '../data/artifacts';
+import { ROOMS } from '../data/rooms';
+import {
+  FOUNTAIN_RADIUS,
+  PATIO_CENTER,
+  PEDESTAL_HEIGHT,
+  PEDESTAL_WIDTH,
+  getColumnPositions,
+  getExhibitSlots,
+  getWallSegments,
+} from './layout';
 
 // Medio grosor de un muro: sus dos caras juntas miden 0,2 m
 const WALL_HALF_THICKNESS = 0.1;
@@ -24,4 +34,48 @@ export function getWallColliders(segments = getWallSegments()) {
           halfExtents: [halfLength, halfHeight, WALL_HALF_THICKNESS],
         };
   });
+}
+
+// Basa de las columnas (la parte más ancha) y alto de la galería
+const COLUMN_HALF_WIDTH = 0.23;
+const COLUMN_HALF_HEIGHT = 1.75;
+// Brocal de la fuente: un poco más ancho en la base
+const FOUNTAIN_COLLIDER_RADIUS = FOUNTAIN_RADIUS + 0.08;
+const FOUNTAIN_HALF_HEIGHT = 0.25;
+
+/**
+ * Colliders estáticos de los objetos del recorrido: el pedestal de cada
+ * vitrina ocupada (girado como su vitrina), las columnas de la galería y el
+ * brocal de la fuente.
+ */
+export function getObjectColliders() {
+  const pedestals = ROOMS.flatMap((room) =>
+    getExhibitSlots(room)
+      .slice(0, getArtifactsByRoom(room.id).length)
+      .map((slot) => ({
+        shape: 'cuboid',
+        position: [slot.x, PEDESTAL_HEIGHT / 2, slot.z],
+        rotationY: slot.rotationY,
+        halfExtents: [
+          PEDESTAL_WIDTH / 2,
+          PEDESTAL_HEIGHT / 2,
+          PEDESTAL_WIDTH / 2,
+        ],
+      }))
+  );
+  const columns = getColumnPositions().map(({ x, z }) => ({
+    shape: 'cuboid',
+    position: [x, COLUMN_HALF_HEIGHT, z],
+    rotationY: 0,
+    halfExtents: [COLUMN_HALF_WIDTH, COLUMN_HALF_HEIGHT, COLUMN_HALF_WIDTH],
+  }));
+  const fountain = {
+    shape: 'cylinder',
+    position: [PATIO_CENTER.x, FOUNTAIN_HALF_HEIGHT, PATIO_CENTER.z],
+    rotationY: 0,
+    halfHeight: FOUNTAIN_HALF_HEIGHT,
+    radius: FOUNTAIN_COLLIDER_RADIUS,
+  };
+
+  return [...pedestals, ...columns, fountain];
 }

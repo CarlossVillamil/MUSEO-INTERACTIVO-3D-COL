@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { ARTIFACTS } from '../data/artifacts';
 import { DOORS } from '../data/rooms';
-import { getWallColliders } from './colliders';
-import { getWallSegments } from './layout';
+import { getObjectColliders, getWallColliders } from './colliders';
+import { PATIO_CENTER, getWallSegments } from './layout';
 
 const colliders = getWallColliders();
 
@@ -32,5 +33,34 @@ describe('getWallColliders', () => {
       const [x, z] = doorPoint(door);
       expect(collidersAt(x, 1, z), JSON.stringify(door)).toHaveLength(0);
     });
+  });
+});
+
+// Escenario: Chocar con una vitrina
+describe('getObjectColliders', () => {
+  const objects = getObjectColliders();
+  const pedestals = objects.filter(
+    (o) => o.shape === 'cuboid' && o.position[1] < 1
+  );
+
+  it('cada pieza exhibida tiene el collider de su pedestal', () => {
+    expect(pedestals).toHaveLength(ARTIFACTS.length);
+  });
+
+  it('el pedestal llega a la altura del cuerpo del visitante y sigue el giro de su vitrina', () => {
+    pedestals.forEach(({ position, halfExtents }) => {
+      expect(position[1] + halfExtents[1]).toBeGreaterThan(0.9);
+    });
+    expect(pedestals.some((p) => p.rotationY !== 0)).toBe(true);
+  });
+
+  it('incluye las 12 columnas de la galería y la fuente del patio', () => {
+    const columns = objects.filter(
+      (o) => o.shape === 'cuboid' && o.position[1] > 1
+    );
+    const [fountain] = objects.filter((o) => o.shape === 'cylinder');
+    expect(columns).toHaveLength(12);
+    expect(fountain.position[0]).toBe(PATIO_CENTER.x);
+    expect(fountain.position[2]).toBe(PATIO_CENTER.z);
   });
 });

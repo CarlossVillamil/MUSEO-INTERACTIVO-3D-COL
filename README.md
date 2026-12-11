@@ -132,7 +132,7 @@ Las salas rodean un patio abierto con una fuente, como las casas coloniales dond
 ### Física y movimiento (Rapier)
 
 - La escena está dentro de `<Physics>` (`@react-three/rapier`). El visitante (`Player`) es un cuerpo cinemático con una cápsula de 0,3 m de radio; en cada cuadro el controlador de personaje de Rapier corrige el paso para que no atraviese ningún collider y lo desliza a lo largo de lo que toca. La cámara sigue al cuerpo a 1,6 m.
-- `scene/colliders.js` genera los colliders estáticos de los muros a partir de los mismos tramos que se dibujan (`getWallSegments`), así que la física coincide con lo que se ve y los vanos de las puertas quedan libres. `MuseumColliders` los monta como un cuerpo fijo.
+- `scene/colliders.js` genera los colliders estáticos de los muros a partir de los mismos tramos que se dibujan (`getWallSegments`), así que la física coincide con lo que se ve y los vanos de las puertas quedan libres. `getObjectColliders` agrega el pedestal de cada vitrina (girado como ella), las 12 columnas de la galería y el brocal de la fuente. `MuseumColliders` los monta todos como un cuerpo fijo.
 
 ### Ficha técnica
 
