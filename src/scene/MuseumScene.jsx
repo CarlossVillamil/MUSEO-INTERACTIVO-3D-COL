@@ -2,18 +2,20 @@ import { Suspense } from 'react';
 import { Canvas, events } from '@react-three/fiber';
 import { NeutralToneMapping } from 'three';
 import { KeyboardControls, Preload } from '@react-three/drei';
+import { Physics } from '@react-three/rapier';
 import { SPAWN_POINT } from '../data/rooms';
 import { ROOM_COMPONENTS } from '../rooms';
 import ExhibitLights from '../components/three/ExhibitLights';
+import MuseumColliders from '../components/three/MuseumColliders';
 import MuseumShell from '../components/three/MuseumShell';
 import { LoadingTracker, SceneReady } from './LoadingTracker';
 import MuseumEnvironment from './MuseumEnvironment';
 import PatioLight from './PatioLight';
 import PostEffects from './PostEffects';
 import { PALETTE } from './palette';
+import { EYE_HEIGHT } from './movement';
 import Player from './Player';
 
-const EYE_HEIGHT = 1.6;
 // Campo de visión vertical cercano al de una cámara de arquitectura: sin la
 // deformación de los gran angulares en los bordes
 const CAMERA_FOV = 60;
@@ -63,6 +65,10 @@ export default function MuseumScene() {
         <PatioLight />
         <ExhibitLights />
         <Suspense fallback={null}>
+          <Physics>
+            <MuseumColliders />
+            <Player />
+          </Physics>
           <MuseumEnvironment />
           <MuseumShell />
           {Object.entries(ROOM_COMPONENTS).map(([roomId, RoomComponent]) => (
@@ -73,7 +79,6 @@ export default function MuseumScene() {
           <Preload all />
           <SceneReady />
         </Suspense>
-        <Player />
         <PostEffects />
       </Canvas>
     </KeyboardControls>

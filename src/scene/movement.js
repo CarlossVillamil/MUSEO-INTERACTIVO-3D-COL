@@ -1,5 +1,10 @@
 import { Vector3 } from 'three';
 
+// Altura de los ojos del visitante sobre el piso (m)
+export const EYE_HEIGHT = 1.6;
+// Velocidad máxima al caminar (m/s)
+export const WALK_SPEED = 3;
+
 const UP = new Vector3(0, 1, 0);
 const forward = new Vector3();
 const right = new Vector3();

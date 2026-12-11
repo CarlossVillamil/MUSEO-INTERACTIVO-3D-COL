@@ -129,6 +129,11 @@ Las salas rodean un patio abierto con una fuente, como las casas coloniales dond
 - **Escena**: mapeo de tonos neutro y oclusión ambiental (`scene/PostEffects.jsx`, N8AO), cámara de 60° y luz de día sobre el patio (`PatioLight`).
 - La interfaz respeta `prefers-reduced-motion`, muestra el foco del teclado y se adapta a pantallas angostas.
 
+### Física y movimiento (Rapier)
+
+- La escena está dentro de `<Physics>` (`@react-three/rapier`). El visitante (`Player`) es un cuerpo cinemático con una cápsula de 0,3 m de radio; en cada cuadro el controlador de personaje de Rapier corrige el paso para que no atraviese ningún collider y lo desliza a lo largo de lo que toca. La cámara sigue al cuerpo a 1,6 m.
+- `scene/colliders.js` genera los colliders estáticos de los muros a partir de los mismos tramos que se dibujan (`getWallSegments`), así que la física coincide con lo que se ve y los vanos de las puertas quedan libres. `MuseumColliders` los monta como un cuerpo fijo.
+
 ### Ficha técnica
 
 - Con el cursor capturado no hay puntero en pantalla: el visitante apunta con la mira del centro (`Crosshair`). `MuseumScene` lanza los rayos de los clics desde el centro de la vista, con un alcance de 4 m, y `Artifact` solo responde si la pieza está en la sala actual (los rayos no se detienen en los muros).

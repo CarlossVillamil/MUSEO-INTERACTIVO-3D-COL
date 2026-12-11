@@ -1,12 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { PointerLockControls, useKeyboardControls } from '@react-three/drei';
+import { CapsuleCollider, RigidBody, useRapier } from '@react-three/rapier';
 import { Vector3 } from 'three';
-import { getRoomAt } from '../data/rooms';
+import { SPAWN_POINT, getRoomAt } from '../data/rooms';
 import { useMuseumStore } from '../store/useMuseumStore';
-import { getMoveDirection } from './movement';
+import { EYE_HEIGHT, WALK_SPEED, getMoveDirection } from './movement';
 
-const WALK_SPEED = 3; // unidades por segundo
 // Margen para que la rotación vertical no llegue a los polos ni invierta la cámara
 const PITCH_MARGIN = 0.15;
 // Desplazamiento mínimo (m) antes de publicar la posición para el minimapa
@@ -14,6 +14,16 @@ const POSITION_EPSILON = 0.05;
 // Selector sin coincidencias: desactiva la captura automática de drei con
 // cualquier clic; la gestionamos nosotros para respetar la pantalla de inicio
 const NO_AUTO_LOCK = '#no-auto-pointer-lock';
+
+// Cuerpo del visitante: una cápsula de 0,3 m de radio cuya base queda
+// apenas sobre el piso (el museo es plano: no hay gravedad que simular)
+const BODY_RADIUS = 0.3;
+const BODY_HALF_HEIGHT = 0.55;
+const BODY_CENTER_Y = BODY_HALF_HEIGHT + BODY_RADIUS + 0.05;
+// Separación que el controlador mantiene con los colliders
+const CONTROLLER_OFFSET = 0.02;
+// Un cuadro muy largo (pestaña en segundo plano) no debe dar un salto
+const MAX_STEP_SECONDS = 0.1;
 
 const direction = new Vector3();
 
@@ -40,12 +50,19 @@ function syncPlayerState({ x, z }) {
 
 /**
  * Visitante en primera persona: tras entrar al museo, un clic captura el
- * cursor, el mouse rota la vista y W/A/S/D desplazan la cámara.
+ * cursor, el mouse rota la vista y W/A/S/D lo desplazan. Es un cuerpo
+ * cinemático de Rapier: el controlador de personaje corrige cada paso para
+ * que no atraviese ningún collider y lo desliza a lo largo de lo que toca,
+ * y la cámara sigue al cuerpo a la altura de los ojos.
  * Al liberar el cursor (Esc o al abrir una ficha) avisa al store de la pausa,
  * y en cada cuadro publica en qué sala se encuentra y su posición.
  */
 export default function Player() {
   const controlsRef = useRef(null);
+  const bodyRef = useRef(null);
+  const colliderRef = useRef(null);
+  const controllerRef = useRef(null);
+  const { world } = useRapier();
   const [, getKeys] = useKeyboardControls();
   const pause = useMuseumStore((s) => s.pause);
   const resume = useMuseumStore((s) => s.resume);
@@ -77,25 +94,65 @@ export default function Player() {
     []
   );
 
+  useEffect(() => {
+    const controller = world.createCharacterController(CONTROLLER_OFFSET);
+    controller.setSlideEnabled(true);
+    controllerRef.current = controller;
+    return () => world.removeCharacterController(controller);
+  }, [world]);
+
   useFrame((state, delta) => {
-    if (!controlsRef.current?.isLocked) return;
+    const body = bodyRef.current;
+    const collider = colliderRef.current;
+    const controller = controllerRef.current;
+    if (!controlsRef.current?.isLocked || !body || !collider || !controller) {
+      return;
+    }
 
     getMoveDirection(getKeys(), state.camera, direction);
-    state.camera.position.addScaledVector(direction, WALK_SPEED * delta);
-    syncPlayerState(state.camera.position);
+    const step = WALK_SPEED * Math.min(delta, MAX_STEP_SECONDS);
+    controller.computeColliderMovement(collider, {
+      x: direction.x * step,
+      y: 0,
+      z: direction.z * step,
+    });
+    const movement = controller.computedMovement();
+    const current = body.translation();
+    const next = {
+      x: current.x + movement.x,
+      y: BODY_CENTER_Y,
+      z: current.z + movement.z,
+    };
+    body.setNextKinematicTranslation(next);
+    state.camera.position.set(next.x, EYE_HEIGHT, next.z);
+    syncPlayerState(next);
     // Los rayos de la mira solo se recalculan con eventos del puntero; al
     // caminar sin mover el mouse se reevalúa qué objeto queda bajo la mira
     state.events.update?.();
   });
 
   return (
-    <PointerLockControls
-      ref={controlsRef}
-      selector={NO_AUTO_LOCK}
-      minPolarAngle={PITCH_MARGIN}
-      maxPolarAngle={Math.PI - PITCH_MARGIN}
-      onLock={resume}
-      onUnlock={pause}
-    />
+    <>
+      <RigidBody
+        ref={bodyRef}
+        type="kinematicPosition"
+        colliders={false}
+        position={[SPAWN_POINT.x, BODY_CENTER_Y, SPAWN_POINT.z]}
+        enabledRotations={[false, false, false]}
+      >
+        <CapsuleCollider
+          ref={colliderRef}
+          args={[BODY_HALF_HEIGHT, BODY_RADIUS]}
+        />
+      </RigidBody>
+      <PointerLockControls
+        ref={controlsRef}
+        selector={NO_AUTO_LOCK}
+        minPolarAngle={PITCH_MARGIN}
+        maxPolarAngle={Math.PI - PITCH_MARGIN}
+        onLock={resume}
+        onUnlock={pause}
+      />
+    </>
   );
 }
