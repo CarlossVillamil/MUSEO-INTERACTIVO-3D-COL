@@ -8,6 +8,7 @@ import {
   getArtifactPosition,
   getColumnPositions,
   getExhibitSlots,
+  getFloorSurface,
   getPanelPlacements,
   getSpotPlacement,
   getWallSegments,
@@ -221,5 +222,15 @@ describe('getArtifactPosition', () => {
       y: 1 + artifact.size / 2,
       z: slot.z,
     });
+  });
+});
+
+describe('getFloorSurface', () => {
+  it('distingue concreto, baldosa y piedra', () => {
+    expect(getFloorSurface({ x: -12, z: -6 })).toBe('concreto');
+    expect(getFloorSurface({ x: 0, z: 4 })).toBe('piedra');
+    expect(getFloorSurface({ x: -5, z: -6 })).toBe('baldosa');
+    expect(getFloorSurface({ x: -2, z: -6 })).toBe('piedra');
+    expect(getFloorSurface({ x: 40, z: 40 })).toBeNull();
   });
 });

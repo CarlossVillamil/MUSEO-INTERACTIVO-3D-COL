@@ -6,6 +6,9 @@ import { Vector3 } from 'three';
 import { SPAWN_POINT, getRoomAt } from '../data/rooms';
 import { useMuseumStore } from '../store/useMuseumStore';
 import { useSettingsStore } from '../store/useSettingsStore';
+import { createStepCounter } from '../lib/steps';
+import { playFootstep } from './footstepSound';
+import { getFloorSurface } from './layout';
 import { EYE_HEIGHT, getMoveDirection, getSpeed } from './movement';
 
 // Margen para que la rotación vertical no llegue a los polos ni invierta la cámara
@@ -27,6 +30,8 @@ const CONTROLLER_OFFSET = 0.02;
 const MAX_STEP_SECONDS = 0.1;
 
 const direction = new Vector3();
+// Distancia mínima por cuadro (m) para considerar que el visitante camina
+const MOVING_EPSILON = 0.001;
 
 /**
  * Captura el cursor. Si el navegador lo rechaza (p. ej. sin un gesto del
@@ -69,6 +74,7 @@ export default function Player() {
   const resume = useMuseumStore((s) => s.resume);
   // Sensibilidad del mouse elegida en el menú de opciones
   const mouseSensitivity = useSettingsStore((s) => s.mouseSensitivity);
+  const steps = useRef(null);
 
   // El clic en «Entrar al museo» actualiza el store antes de llegar al
   // documento, así que ese mismo clic ya captura el cursor
@@ -130,6 +136,20 @@ export default function Player() {
     body.setNextKinematicTranslation(next);
     state.camera.position.set(next.x, EYE_HEIGHT, next.z);
     syncPlayerState(next);
+
+    // Pasos: suenan según la distancia que de verdad se avanzó (contra un
+    // muro no se oyen) y el piso bajo el visitante
+    steps.current ??= createStepCounter();
+    const walked = Math.hypot(movement.x, movement.z);
+    if (walked < MOVING_EPSILON) {
+      steps.current.reset();
+    } else if (steps.current.advance(walked, keys.run)) {
+      playFootstep(
+        getFloorSurface(next),
+        useSettingsStore.getState().volume,
+        keys.run
+      );
+    }
     // Los rayos de la mira solo se recalculan con eventos del puntero; al
     // caminar sin mover el mouse se reevalúa qué objeto queda bajo la mira
     state.events.update?.();
